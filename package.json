@@ -1,0 +1,60 @@
+{
+  "name": "pukal-grid",
+  "version": "0.1.0-alpha.1",
+  "description": "Independent virtualized React data grid with a headless data engine",
+  "type": "module",
+  "main": "./src/index.js",
+  "types": "./src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
+    },
+    "./core": {
+      "types": "./src/core.d.ts",
+      "default": "./src/core.js"
+    },
+    "./charts": {
+      "types": "./src/charts.d.ts",
+      "default": "./src/charts.js"
+    },
+    "./style.css": "./src/style.css"
+  },
+  "files": [
+    "src",
+    "README.md",
+    "RESEARCH.md",
+    "work-benchmark.mjs",
+    "test"
+  ],
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "peerDependencies": {
+    "react": "^18.0.0 || ^19.0.0"
+  },
+  "scripts": {
+    "test": "node --test",
+    "benchmark": "node work-benchmark.mjs",
+    "prepublishOnly": "npm test",
+    "test:react": "node test/react.integration.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Pukal-Technologies-Madurai/pukal-grid.git"
+  },
+  "homepage": "https://github.com/Pukal-Technologies-Madurai/pukal-grid#readme",
+  "bugs": {
+    "url": "https://github.com/Pukal-Technologies-Madurai/pukal-grid/issues"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "jsdom": "^26.0.0",
+    "react-dom": "^19.0.0",
+    "typescript": "^5.9.0"
+  }
+}

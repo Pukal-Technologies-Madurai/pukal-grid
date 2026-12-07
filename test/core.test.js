@@ -1,0 +1,10 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {buildRowModel,windowRange,applyTransaction,toCsv,aggregate} from '../src/core.js';
+const columns=[{id:'id'},{id:'value'}];
+test('stable sort, nulls last, inputs unchanged',()=>{const rows=[{id:'a',value:2},{id:'b',value:1},{id:'c',value:2},{id:'d',value:null}];assert.deepEqual(buildRowModel(rows,columns,{sort:[{id:'value',direction:'desc'}]}).map(r=>r.id),['a','c','b','d']);assert.deepEqual(rows.map(r=>r.id),['a','b','c','d']);assert.deepEqual(buildRowModel(rows,columns,{sort:[{id:'value',direction:'asc'},{id:'id',direction:'desc'}]}).map(r=>r.id),['b','c','a','d']);});
+test('filters combine with query; no-op preserves identity',()=>{const rows=[{id:'one',value:0},{id:'two',value:3}];assert.equal(buildRowModel(rows,columns,{query:'0',filters:{value:v=>v===0}}).length,1);assert.equal(buildRowModel(rows,columns),rows);});
+test('million-row window stays bounded',()=>{assert.deepEqual(windowRange(1e6,18e6,480,36,5),{start:499995,end:500019});assert.deepEqual(windowRange(0,100,480,36),{start:0,end:0});assert.throws(()=>windowRange(10,0,100,0),RangeError);for(let offset=0;offset<36000000;offset+=7919){const {start,end}=windowRange(1e6,offset,480,36,5);assert.ok(end-start<=25);assert.ok(start>=0&&end<=1e6);}});
+test('transactions validate IDs and preserve inputs',()=>{const rows=[{id:'a',value:1}];assert.deepEqual(applyTransaction(rows,r=>r.id,{update:[{id:'a',value:2}],add:[{id:'b',value:3}]}),[{id:'a',value:2},{id:'b',value:3}]);assert.equal(rows[0].value,1);assert.throws(()=>applyTransaction(rows,r=>r.id,{add:[rows[0]]}),/Duplicate/);assert.throws(()=>applyTransaction(rows,r=>r.id,{update:[{id:'b'}]}),/Unknown/);});
+test('CSV quotes and formula protection',()=>{const csv=toCsv([{id:'=1+1',value:'a,"b"'}],columns);assert.ok(csv.includes("'=1+1"));assert.ok(csv.includes('a,""b""'));});
+test('aggregate ignores invalid numbers',()=>{assert.deepEqual(aggregate([1,2,3,NaN,Infinity,null]),{count:3,sum:6,min:1,max:3,mean:2});assert.equal(aggregate([]).mean,null);});
