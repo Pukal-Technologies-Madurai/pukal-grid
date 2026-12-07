@@ -1,6 +1,6 @@
 {
   "name": "pukal-grid",
-  "version": "0.1.0-alpha.1",
+  "version": "0.2.0-alpha.1",
   "description": "Independent virtualized React data grid with a headless data engine",
   "type": "module",
   "main": "./src/index.js",
@@ -18,14 +18,32 @@
       "types": "./src/charts.d.ts",
       "default": "./src/charts.js"
     },
-    "./style.css": "./src/style.css"
+    "./style.css": "./src/style.css",
+    "./models": {
+      "types": "./src/models.d.ts",
+      "default": "./src/models.js"
+    },
+    "./datasource": {
+      "types": "./src/datasource.d.ts",
+      "default": "./src/datasource.js"
+    },
+    "./worker": {
+      "types": "./src/worker.d.ts",
+      "default": "./src/worker.js"
+    },
+    "./formulas": {
+      "types": "./src/formulas.d.ts",
+      "default": "./src/formulas.js"
+    }
   },
   "files": [
     "src",
     "README.md",
     "RESEARCH.md",
     "work-benchmark.mjs",
-    "test"
+    "test",
+    "CHANGELOG.md",
+    "examples"
   ],
   "sideEffects": [
     "**/*.css"
@@ -37,7 +55,8 @@
     "test": "node --test",
     "benchmark": "node work-benchmark.mjs",
     "prepublishOnly": "npm test",
-    "test:react": "node test/react.integration.mjs"
+    "test:react": "node test/react.integration.mjs",
+    "typecheck": "tsc --noEmit --strict --module nodenext --moduleResolution nodenext --target es2022 src/index.d.ts src/charts.d.ts src/datasource.d.ts src/worker.d.ts src/formulas.d.ts --jsx react-jsx examples/basic.tsx examples/remote.tsx"
   },
   "engines": {
     "node": ">=18"

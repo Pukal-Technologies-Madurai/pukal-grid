@@ -1,50 +1,56 @@
-# Investigation and release coverage
+# Pukal Grid coverage and evidence
 
-## Evidence
+## Scope and target
 
-REA MCP performed controlled Chromium navigation to https://www.ag-grid.com/ and https://www.ag-grid.com/react-data-grid/row-models/ on 2026-12-07. It waited for the page to settle and captured accessibility/DOM as requested. No product bundles were decompiled or copied. These captures cover two pages, not the entire library.
+The user requested an independently publishable React grid with the full AG Grid feature scope, large-data handling and visualization, then requested the repository be moved to `~/Documents/code/pukal-grid`. The repository was moved with its Git history. This release makes substantial progress but **does not complete that full scope**.
 
-- Homepage: `ev_06249ed5e5ef499fa25d1b0f247d7d329a4ff7c3cd53f279080f3f191d011020`. Observed accessible grid headers/cells, financial values, sparkline descriptions, theme and integrated-chart controls. This confirms exposed structure, not the algorithms behind it or correctness of marketing performance claims.
-- Row models: `ev_7ee248eab380d59266115c0dbe8a1f7bd07fc03507504c774aef01ecebf98e27`. Observed documentation describing client, infinite, server and viewport strategies and a broad feature matrix. Descriptions are documentation evidence, not runtime verification of those features.
+No AG Grid implementation code or assets were copied. The source uses an independent API. Observable structures and public documentation informed the feature inventory; original implementation choices are not claims about AG Grid internals.
 
-REA's browser processes were terminated after each capture. Source artifact identity was unavailable, network observation was bounded, and no internal algorithm attribution or complete behavior reconstruction is established. Original implementation choices include pure row transforms, application-controlled state, virtual windows and optional SVG sparklines.
+## REA observations
 
-## Feature checklist
+- Homepage, https://www.ag-grid.com/: `ev_06249ed5e5ef499fa25d1b0f247d7d329a4ff7c3cd53f279080f3f191d011020`. Observed grid roles, financial cells, sparklines, theme/charting controls. Does not establish internal algorithms or performance claims.
+- Row-model documentation, https://www.ag-grid.com/react-data-grid/row-models/: `ev_7ee248eab380d59266115c0dbe8a1f7bd07fc03507504c774aef01ecebf98e27`. Described client, infinite, server and viewport models and a broad feature comparison. Documentation is not runtime verification.
+- Initial original grid smoke check: `ev_6faac34029360c3cb034c57ce0a26d8b75c3065a64350c94f57f9abcdcdccea1`. One million input rows; 18 initial accessible data rows; no captured page errors.
+- Expanded original grid: `ev_3c51541c44dbdaeae532adc7e7e16e4d87e7a599e04beed67299588d05cc171e`. REA navigated a loopback fixture, waited, clicked the value sort header and captured sorted rows beginning with id 999999/value 1. Eighteen data rows were exposed and no page errors were captured.
 
-| Area | Status | Release work |
+Captures used owned temporary Chromium processes, cleaned up afterward. Observation windows are bounded, source artifact identity was unavailable, and no source/internal algorithm attribution is established. These captures do not establish complete reverse engineering, smooth scrolling, accessibility conformance or comparative speed.
+
+## Coverage inventory, version 0.2.0-alpha.1
+
+| Area | Implemented and checked | Still open for broader parity |
 | --- | --- | --- |
-| React package and ESM/types/CSS exports | Implemented alpha | clean external consumer checks and metadata |
-| Client sorting/filtering/search | Implemented; correctness tested | differential/randomized semantics, locale/date options |
-| Fixed-row virtualization | Implemented; DOM integration tested | browser frame timing, memory, scroll limits, focus |
-| Horizontal column culling | Implemented | variable viewport and thousands-of-columns stress tests |
-| Transactions and summaries | Implemented pure functions | persistent indexed store and batched updates |
-| Selection | Basic controlled rows | range, cell, select-all and eligibility |
-| Editing | Callback and prompt prototype | inline editors, validation, undo/redo, keyboard lifecycle |
-| CSV | Implemented basic export | streaming export and caller policy |
-| Sparklines | Implemented bounded geometry | gaps, interaction, axes and resize behavior |
-| Server/infinite/viewport data | Manual bypass only | datasource contracts, cache, aborts, retry, stale-response rejection |
-| Grouping/tree/master-detail | Not implemented | independent engines and lazy expansion |
-| Pivoting/formulas | Not implemented | specification, correctness oracle, dependency graph |
-| Columns | Widths and custom renderers | pinning, resizing, drag reorder, hide/show and autosizing |
-| Charts | Sparkline only | chart models, selections, integrated chart UI and accessibility |
-| Export/import | CSV only | Excel/PDF, clipboard, import and typed serialization |
-| Layout | Fixed row height | variable heights, spans, pinned rows and responsive layout |
-| Accessibility | Roles/counts/native focus | full navigation, focus management and assistive-technology testing |
-| Performance | One-million-row engine sample | workers, cancellation, browser profiles, regression budgets |
-| Publication | Not performed | owned npm name, authentication, license/metadata review, release gates |
-| Application integration | Example only | actual user application path and behavior regression suite |
+| Packaging | ESM, React peer, declaration/CSS exports; npm tarball | publish permissions, React 18/version matrix, provenance/signing |
+| Rows/rendering | fixed-height virtualization, compressed scroll extent, horizontal culling | variable heights, pinned/full-width rows, row/column spans, scroll-device stress |
+| Columns | widths, hide/pin, pointer/keyboard resize, drag reorder, toolbar state | autosizing, column groups, rich menus, responsive pin overflow |
+| Sort/filter | stable multi-sort, query, callbacks, typed text/number/date/set compound filters | floating/filter-builder UI, server contracts, comprehensive locale semantics |
+| Selection | controlled rows, eligibility, rectangular cell range | multiple disjoint ranges, server-wide select-all, fill handle, chart range editor |
+| Editing | inline parse/validation, commit/cancel, error handling, paste batch | custom editor lifecycle, full-row/batch editing, automatic undo/redo integration |
+| Transactions | pure add/update/remove with ID checks | persistent indexed store, high-frequency async batching and delta indexes |
+| History/state | bounded headless undo/redo, column state callbacks/helpers | complete grid state serialization/migration and editor history wiring |
+| Group/aggregate | nested groups, scalar/Date keys, seven aggregate operations, expand/collapse UI | custom aggregation strategies, aggregate filters, grouping panels and totals layouts |
+| Pivot | headless multi-operation pivot and PivotGrid adapter | interactive pivot panel, custom pivot comparators, server protocol and expansion/state options |
+| Tree | validated parents/cycles/IDs, iterative deep trees, expansion, ancestor-preserving filtering | async tree loaders, unbalanced server trees, rich hierarchy controls |
+| Formulas | safe numeric grammar, functions, dependency ordering, error identities | broader formula functions/types, formula editor and spreadsheet compatibility |
+| Pagination | controlled/uncontrolled client pages | integrated remote page controls and unknown-count UX |
+| Remote data | flat bounded LRU blocks, concurrency/queue cap, dedupe, retry, stale rejection, unknown extent, disposed safety | grouped server model, server pivots, push viewport model and backend adapters |
+| Workers | lazy module worker, bounded queue, errors, timeout and cancellation; actual off-thread tests | persistent data/index transfer, parallel transforms, formulas/group/pivot worker requests |
+| Charts | sparkline; line/bar/scatter/pie primitives; category aggregation; finite geometry | integrated editor, multiple series, axes/legends/zoom, complete AG Charts catalog |
+| Export/clipboard | quoted/formula-protected CSV; plain TSV copy/paste proposals | Excel/PDF, styled exports, rich spreadsheet clipboard, imports |
+| Master/detail | not implemented | detail row model, nested grids and lifecycle |
+| Accessibility | semantic roles/counts, native buttons, roving focus/navigation, error announcements | assistive technology audit, virtual focus corner cases, full standards verification |
+| Layout/themes | CSS variables, fixed viewport, forced-colors focus treatment | theme tooling, RTL, localization, print layout and advanced density options |
+| Application integration | usage and external-consumer patterns | actual consuming application regression fixtures; no application supplied |
 
-## Required acceptance gates for full scope
+## Correctness and performance observations
 
-1. Agree an exhaustive compatibility specification per feature and independent module boundaries. Keep expected behavior separate from observations and inference.
-2. Implement missing engines with correctness tests covering nulls, dates, identifiers, edits, grouping, pivots and update ordering. Preserve the application's business logic through explicit adapters and regression fixtures from that application.
-3. Add cancellable worker transforms and bounded remote data loading. Validate concurrent requests, cache eviction, aborted responses, retries and updates while scrolled.
-4. Benchmark representative row counts, column counts, cell renderers and update rates in real browsers on specified hardware. Record median/p95/p99 frame time, long tasks, memory, startup and update latency. No comparison claim until an equivalent test runs against both implementations.
-5. Validate keyboard, screen readers, supported React/browser versions, and install the packed tarball into a clean TypeScript React consumer.
-6. Confirm package ownership and release metadata; publish a clearly labeled version only after its promised feature coverage passes the gates.
+The automated suite includes engine tests, React DOM interactions, real worker-thread execution, deep tree construction, formula injection/cycle checks, remote reset/abort/cache/disposal races and finite chart geometry. Check the latest `npm test` output for the definitive count. Tests exercise feature contracts, not AG Grid API equivalence.
 
-No existing React application was provided in this workspace, so preserving that application's logic has not been tested. This checklist remains partially answered; this delivery must not be described as a complete reverse engineering or replacement of AG Grid.
+An earlier single-run Node 26 benchmark over one million synthetic rows measured approximately 318 ms sorting, 13 ms filtering and 19 ms aggregation including value extraction. A 100k-row model observation measured grouping around 42 ms and pivoting around 48 ms; these are informational local samples, not statistical budgets.
 
-## Chromium smoke check
+A 20k-row worker observation measured ~5.27 ms direct sorting, ~32.74 ms cold worker roundtrip and ~18.82 ms warm roundtrip. It demonstrates the current structured-clone overhead and UI-isolation tradeoff; worker processing is not claimed to be faster overall. A process-RSS delta in that observation included retained main-thread copies and worker overhead and is not an isolated memory measurement.
 
-REA evidence `ev_6faac34029360c3cb034c57ce0a26d8b75c3065a64350c94f57f9abcdcdccea1` captured the original React grid mounted with one million in-memory rows on a loopback test page. Chromium exposed 18 data rows in the initial accessibility tree, and no page errors were captured during the observation window. This checks initial mounting, not smooth scrolling, complete accessibility or full performance.
+Required next validation includes representative browser memory/frame profiles, p95/p99 updates, large column counts, repeated remote navigation, clone cost, real-cell renderer workloads, React/browser compatibility, screen readers and an equivalent AG Grid comparison harness before comparative claims.
+
+## Release status
+
+The canonical repository path is `/Users/balagopinaath/Documents/code/pukal-grid`. The workspace output folder is a deliverable snapshot. GitHub upload previously failed with 403 for `balagopinaath`, and npm reported ENEEDAUTH. These access conditions do not imply a code/test failure, and publication has not occurred. Full feature parity remains incomplete as shown above.

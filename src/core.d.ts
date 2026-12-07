@@ -1,5 +1,5 @@
 export interface Column<T> {id:string;field?:keyof T;header?:string;width?:number;sortable?:boolean;valueGetter?:(row:T)=>unknown;compare?:(a:any,b:any)=>number}
-export interface Sort {id:string;direction:'asc'|'desc'}
+export type Sort = {id:string;direction:'asc'|'desc'};
 export interface ModelOptions<T> {sort?:Sort[];filters?:Record<string,(value:any,row:T)=>boolean>;query?:string}
 export function valueOf<T>(row:T,column:Column<T>):unknown;
 export function windowRange(count:number,offset:number,viewport:number,size:number,overscan?:number):{start:number;end:number};
