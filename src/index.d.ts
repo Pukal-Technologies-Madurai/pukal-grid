@@ -4,15 +4,17 @@ import type {Aggregation, ColumnState, FilterExpression, PivotValue, PivotResult
 import type {BlockDatasource} from './datasource.js';
 export * from './core.js';
 export * from './models.js';
+/** A plain value, or a stored value with a separate visible label. */
+export type GridOption = string | number | {value: string | number; label: string};
 export interface GridColumn<T> extends Column<T> {
   editable?: boolean | ((row: T) => boolean);
   editor?: 'text' | 'number' | 'date' | 'select' | 'checkbox';
-  editorOptions?: readonly string[];
+  editorOptions?: readonly GridOption[];
   renderEditor?: (params: {row: T; value: unknown; onChange: (value: any) => void; onCommit: () => void; onCancel: () => void; error: string; validating: boolean}) => ReactNode;
   valueSetter?: (params: {row: T; value: unknown}) => T;
   filterable?: boolean;
   filterType?: 'text' | 'number' | 'date' | 'select';
-  filterOptions?: readonly (string | number)[];
+  filterOptions?: readonly GridOption[];
   resizable?: boolean;
   minWidth?: number;
   maxWidth?: number;
@@ -45,7 +47,7 @@ export interface CellRange {anchor: CellPosition; focus: CellPosition}
 export interface CellEdit<T> {id: string | number; row: T; columnId: string; value: unknown}
 export type GridDensity = 'compact' | 'comfortable' | 'spacious';
 export interface GridState {
-  version: 1;
+  version: 2;
   columns: GridColumnState[];
   sort: Sort[];
   query: string;
@@ -56,7 +58,13 @@ export interface GridState {
   selectedIds: (string | number)[];
   /** Present only when the grid has column groups. */
   openColumnGroups?: string[];
+  /** Present only for grouped and tree grids. */
+  expandedRowIds?: (string | number)[];
+  /** Present only when the grid has detail panels. */
+  expandedDetailIds?: (string | number)[];
 }
+/** Snapshots saved before 0.2.0-beta.1. restoreState upgrades them. */
+export type GridStateV1 = Omit<GridState, 'version' | 'expandedRowIds' | 'expandedDetailIds'> & {version: 1};
 export interface GridLocaleText {
   rows: string; columns: string; search: string; clearFilters: string; filter: string; all: string;
   selected: string; selectAll: string; selectRow: string; previous: string; next: string; first: string;
@@ -65,6 +73,7 @@ export interface GridLocaleText {
   density: string; compact: string; comfortable: string; spacious: string; fullscreen: string;
   exitFullscreen: string; actions: string; rowNumber: string; expand: string; collapse: string;
   autoSize: string; resetColumns: string; validating: string;
+  expandRow: string; collapseRow: string;
 }
 export const defaultLocale: Readonly<GridLocaleText>;
 export interface GridCellEvent<T> {row: T; rowId: string | number; columnId: string; value: unknown; event: MouseEvent; rowPinned?: RowPinnedSection}
@@ -77,7 +86,7 @@ export interface GridApi {
   copySelection(): Promise<boolean>;
   autoSizeColumns(ids?: string[], sampleSize?: number): void;
   getState(): GridState;
-  restoreState(state: GridState): void;
+  restoreState(state: GridState | GridStateV1): void;
 }
 export interface DataGridProps<T> extends ModelOptions<T> {
   rows?: readonly T[];
@@ -142,7 +151,7 @@ export interface DataGridProps<T> extends ModelOptions<T> {
   className?: string;
   style?: CSSProperties;
   renderToolbar?: (params: {selectedIds: ReadonlySet<string | number>; rowCount: number; clearFilters: () => void}) => ReactNode;
-  initialState?: Partial<GridState>;
+  initialState?: Partial<Omit<GridState, 'version'>> & {version?: 1 | 2};
   renderDetailPanel?: (params: {row: T; rowId: string | number}) => ReactNode;
   detailRowHeight?: number;
   expandedDetailIds?: ReadonlySet<string | number>;

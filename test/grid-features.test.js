@@ -4,6 +4,7 @@ import {JSDOM} from 'jsdom';
 const dom = new JSDOM('<div id="app"></div>', {url: 'http://localhost'});
 globalThis.window = dom.window;
 globalThis.document = dom.window.document;
+globalThis.navigator ??= dom.window.navigator; // Node 20 has no global navigator, which react-dom reads.
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const {default: React, act} = await import('react');
 const {createRoot} = await import('react-dom/client');

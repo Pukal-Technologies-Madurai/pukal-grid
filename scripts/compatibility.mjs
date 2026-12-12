@@ -25,7 +25,7 @@ for (const version of ['18.3.1', '19.3.1']) {
   const cwd = path.join(runDirectory, `react-${version}`);
   await mkdir(cwd, {recursive: true});
   await writeFile(path.join(cwd, 'package.json'), JSON.stringify({name: 'pukal-grid-release-smoke', private: true, type: 'module'}));
-  run(npm, ['install', '--ignore-scripts', '--no-audit', '--no-fund', '--no-package-lock', `react@${version}`, `react-dom@${version}`, 'jsdom@26.1.0', tarball], cwd);
+  run(npm, ['install', '--ignore-scripts', '--no-audit', '--no-fund', '--no-package-lock', `react@${version}`, `react-dom@${version}`, 'jsdom@26.1.0', 'fast-check@4', tarball], cwd);
   // Node's test discovery excludes node_modules. Copy the exact unpacked artifact
   // (not the working tree) into a fixture where the installed React is resolved.
   await cp(path.join(cwd, 'node_modules/pukal-grid'), path.join(cwd, 'artifact'), {recursive: true});

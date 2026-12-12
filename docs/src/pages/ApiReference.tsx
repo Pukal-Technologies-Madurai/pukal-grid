@@ -35,8 +35,10 @@ export default function ApiReference() {
       { name: 'Select a row', type: 'Space', description: 'Toggle the focused row when selection is enabled.' },
       { name: 'Edit a cell', type: 'Enter / F2', description: 'Begin editing an editable cell. Enter commits; Escape cancels.' },
       { name: 'Copy / paste', type: 'Ctrl or Cmd + C / V', description: 'Uses cell selection and the clipboard. Paste requires an application callback.' },
-      { name: 'Resize a column', type: 'Left / Right', description: 'Focus the column resize separator to change its width with the keyboard.' },
+      { name: 'Open or close a tree or group row', type: 'Right / Left', description: 'In the first column. Left on a closed row moves to its parent.' },
+      { name: 'Move between headers', type: 'Left / Right / Home / End', description: 'The header is one Tab stop. Down moves into the rows.' },
+      { name: 'Resize a column', type: 'Shift + Left / Right', description: 'Changes the width of the focused header’s column by 10 pixels.' },
     ]} /></section>
-    <section className="doc-section" id="boundaries"><h2>Current boundaries</h2><ul className="prose-list"><li>Remote sorting and filtering belong to your backend. Remote grids do not support client pagination or client grouping.</li><li>Rows have a fixed height. Avoid pinning more columns than the viewport can display.</li><li>CSV is supported; Excel and PDF export are not included.</li><li>Charts are single-series primitives. Formula support is numeric, not Excel formula compatibility.</li><li>The package is an alpha. Comprehensive browser and screen-reader conformance remains an upstream release gate.</li></ul></section>
+    <section className="doc-section" id="boundaries"><h2>Current boundaries</h2><ul className="prose-list"><li>Remote sorting and filtering belong to your backend. Remote grids do not support client pagination or client grouping.</li><li>Rows have a fixed height. Avoid pinning more columns than the viewport can display.</li><li>CSV is supported; Excel and PDF export are not included.</li><li>Charts are single-series primitives. Formula support is numeric, not Excel formula compatibility.</li><li>The package is a beta. It has not been tested with screen readers or on physical touch devices.</li></ul></section>
   </article>;
 }

@@ -13,6 +13,7 @@ const routes = [
   ['custom-cells', 'Custom cells & sparklines'], ['virtualization', 'Row virtualization'],
   ['remote', 'Remote data loading'],
   ['layout', 'Column groups & pinned rows'], ['async-validation', 'Asynchronous validation'],
+  ['custom-editors', 'Custom editors & labelled options'],
 ];
 
 test('home renders the package and source tabs', async ({ page }, testInfo) => {
@@ -59,6 +60,23 @@ test('search navigation, empty results, and back navigation', async ({ page }) =
   await expect(page.getByRole('dialog')).not.toBeVisible();
   await page.goBack();
   await expect(page.getByRole('heading', { level: 1 })).toContainText('better data');
+});
+
+test('a third-party date picker works as a cell editor', async ({ page }) => {
+  await page.goto('/#/examples/custom-editors');
+  const feedback = page.locator('.demo-feedback');
+  const open = () => page.locator('.sg-viewport .sg-row').first().getByRole('gridcell').nth(1).dblclick();
+  await open();
+  await page.getByRole('gridcell', { name: /March 8th, 2026/ }).click();
+  await expect(page.getByRole('alert')).toContainText('not a Sunday');
+  await expect(feedback).toHaveText('Nothing saved yet.');
+  await page.keyboard.press('Escape'); await page.keyboard.press('Escape');
+  await expect(page.getByRole('alert')).toHaveCount(0);
+  await expect(page.getByRole('gridcell', { name: '4 Mar 2026', exact: true })).toBeVisible();
+  await open();
+  await page.getByRole('gridcell', { name: /March 10th, 2026/ }).click();
+  await expect(feedback).toHaveText('Saved due: "2026-03-10"');
+  await expect(page.locator('.react-datepicker')).toHaveCount(0);
 });
 
 test('real browser filtering, editing, CSV export, and deep scrolling', async ({ page }) => {

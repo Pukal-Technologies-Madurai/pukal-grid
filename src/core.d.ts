@@ -1,4 +1,4 @@
-export interface Column<T> {id:string;field?:keyof T | (string & {});header?:string;width?:number;sortable?:boolean;valueGetter?:(row:T)=>unknown;compare?:(a:any,b:any)=>number}
+export interface Column<T> {id:string;field?:keyof T | (string & {});header?:string;width?:number;sortable?:boolean;valueGetter?:(row:T)=>unknown;/** Text matched by quick search. Defaults to the option label, then the value. */searchText?:(row:T)=>string;compare?:(a:any,b:any)=>number}
 export type Sort = {id:string;direction:'asc'|'desc'};
 export interface ModelOptions<T> {sort?:Sort[];filters?:Record<string,(value:any,row:T)=>boolean>;query?:string}
 export function valueOf<T>(row:T,column:Column<T>):unknown;

@@ -1,4 +1,5 @@
 /** Fixed-height window. Only visible rows plus overscan are mounted. */
+const searchValue = (row, column) => column.searchText ? column.searchText(row) : valueOf(row, column);
 export function windowRange(count, offset, viewport, size, overscan = 4) {
   if (![count, offset, viewport, size, overscan].every(Number.isFinite) || size <= 0 || count < 0 || viewport < 0 || overscan < 0) throw new RangeError('Invalid window geometry');
   const start = Math.max(0, Math.min(count, Math.floor(Math.max(0, offset) / size) - Math.floor(overscan)));
@@ -17,7 +18,7 @@ export function buildRowModel(rows, columns, {sort = [], filters = {}, query = '
   const byId = new Map(columns.map(c => [c.id, c]));
   const predicates = Object.entries(filters).filter(([id, fn]) => byId.has(id) && typeof fn === 'function');
   const q = query.trim().toLocaleLowerCase();
-  let result = !q && !predicates.length ? rows : rows.filter(row => predicates.every(([id, fn]) => fn(valueOf(row, byId.get(id)), row)) && (!q || columns.some(c => String(valueOf(row, c) ?? '').toLocaleLowerCase().includes(q))));
+  let result = !q && !predicates.length ? rows : rows.filter(row => predicates.every(([id, fn]) => fn(valueOf(row, byId.get(id)), row)) && (!q || columns.some(c => String(searchValue(row, c) ?? '').toLocaleLowerCase().includes(q))));
   const rules = sort.filter(s => byId.has(s.id)).map(rule => ({...rule, column: byId.get(rule.id)}));
   if (rules.length) result = [...result].sort((a, b) => {
     for (const rule of rules) {

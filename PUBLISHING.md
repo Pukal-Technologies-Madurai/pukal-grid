@@ -1,6 +1,6 @@
 # Publishing Pukal Grid
 
-The package is currently an unpublished alpha. `prepublishOnly` runs `npm run release:check`, which intentionally fails while `release-readiness.json` records unresolved gates. Keep this guard in place until the exact release candidate has passed acceptance.
+The package is currently an unpublished beta candidate. `prepublishOnly` runs `npm run release:check`, which intentionally fails while `release-readiness.json` records unresolved gates. Keep this guard in place until the exact release candidate has passed acceptance.
 
 ## Prepare a release candidate
 
@@ -11,6 +11,6 @@ The package is currently an unpublished alpha. `prepublishOnly` runs `npm run re
 
 ## Publish
 
-Sign in to the npm account or organization that owns the chosen package name (`npm login`, then `npm whoami`). Verify the name and permissions before publishing. Run `npm publish --access public` from the package root with scripts enabled so `prepublishOnly` can enforce the gate. Check the registry page and install the published version in a fresh project. Publish the `docs/dist/` static site separately after its built version matches the package release.
+Sign in to the npm account or organization that owns the chosen package name (`npm login`, then `npm whoami`). Verify the name and permissions before publishing. Run `npm publish --access public --tag beta` for a prerelease, or without `--tag beta` for a stable version, from the package root with scripts enabled so `prepublishOnly` can enforce the gate. Check the registry page and install the published version in a fresh project. Publish the `docs/dist/` static site separately after its built version matches the package release.
 
 No npm credentials are stored in this repository. Do not bypass the release check merely to make a publish command succeed.

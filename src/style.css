@@ -20,11 +20,23 @@
 .sg-row[aria-selected=true] {background: var(--pg-selection);}
 .sg-cell:focus-visible, .sg-header button:focus-visible, .pg-resize:focus-visible {outline: 2px solid var(--pg-accent); outline-offset: -2px;}
 .pg-cell-selected {box-shadow: inset 0 0 0 1px var(--pg-accent); background: var(--pg-selection);}
-.pg-resize {position: absolute; right: 0; top: 0; width: 7px; height: 100%; cursor: col-resize; touch-action: none;}
+.sg-header [role=columnheader] {touch-action: pan-y; user-select: none;}
+.sg-header button[aria-disabled=true] {cursor: default;}
+.pg-drop-target {box-shadow: inset 0 0 0 2px var(--pg-accent);}
+.pg-resize {position: absolute; right: 0; top: 0; width: 10px; height: 100%; cursor: col-resize; touch-action: none;}
+@media (pointer: coarse) {.pg-resize {width: 24px;}}
+.pg-tree-cell {display: flex; align-items: center; flex: 1; min-width: 0; height: 100%;}
+.pg-tree-content {display: flex; align-items: center; flex: 1; min-width: 0; height: 100%;}
 .pg-resize:hover {background: var(--pg-accent); opacity: .4;}
 .pg-editor {width: 100%; position: relative; overflow: visible;}
 .pg-editor input {width: 100%; height: 28px; border: 1px solid var(--pg-accent); font: inherit; padding: 2px 4px;}
-.pg-edit-error {position: absolute; top: 0; right: 4px; max-width: 70%; color: #b91c1c; background: #fff; font-size: 11px; pointer-events: none;}
+/* Messages open beside the input, over neighbouring rows, so they never hide what is being typed. */
+.pg-editing {z-index: 3;}
+.sg-cell:has(.pg-edit-error), .sg-cell:has(.pg-edit-status) {overflow: visible; z-index: 3 !important;}
+.pg-edit-error, .pg-edit-status {position: absolute; top: 100%; left: 0; margin-top: 2px; padding: 2px 6px; border: 1px solid currentColor; border-radius: 4px; background: var(--pg-background); font-size: 12px; white-space: nowrap; pointer-events: none;}
+.pg-message-above :is(.pg-edit-error, .pg-edit-status) {top: auto; bottom: 100%; margin: 0 0 2px;}
+.pg-edit-error {color: #b91c1c;}
+.pg-theme-dark .pg-edit-error {color: #fca5a5;}
 .pg-select {margin: 0 8px 0 0; accent-color: var(--pg-accent);}
 .pg-toolbar, .pg-pagination {display: flex; align-items: center; gap: 16px; height: 40px; padding: 0 12px; border-bottom: 1px solid var(--pg-border);}
 .pg-pagination {justify-content: flex-end; border-top: 1px solid var(--pg-border); border-bottom: 0;}
@@ -37,6 +49,7 @@
 .pg-column-options select {margin-left: auto;}
 .pg-group {background: var(--pg-header); font-weight: 600;}
 .pg-group-toggle {border: 0; background: transparent; text-align: left; color: inherit; font: inherit; cursor: pointer; width: 100%; height: 100%;}
+.pg-tree-toggle {flex: none; width: 24px; height: 24px; padding: 0; text-align: center;}
 .pg-loading-cell {opacity: .55;}
 .pg-overlay {position: absolute; inset: 50% 12px auto; text-align: center; background: var(--pg-background);}
 .pg-theme-dark {
@@ -73,7 +86,6 @@
 .pg-pinned-top {border-bottom: 2px solid var(--pg-border);}
 .pg-pinned-bottom {border-top: 2px solid var(--pg-border);}
 .pg-pinned-row > .sg-cell {background: var(--pg-header) !important;}
-.pg-edit-status {position: absolute; top: 0; right: 4px; color: var(--pg-foreground); background: var(--pg-background); font-size: 11px; pointer-events: none;}
 @media(max-width: 640px) {
   .pg-toolbar {gap: 6px; font-size: 12px;}
   .pg-toolbar > span {max-width: 70px; overflow: hidden; text-overflow: ellipsis;}

@@ -9,7 +9,23 @@ export const defaultLocale = Object.freeze({
   moveLeft: 'Move left', resize: 'Resize', edit: 'Edit', density: 'Density', compact: 'Compact', comfortable: 'Comfortable', spacious: 'Spacious',
   fullscreen: 'Full screen', exitFullscreen: 'Exit full screen', actions: 'Actions', rowNumber: '#',
   expand: 'Expand details', collapse: 'Collapse details', autoSize: 'Auto size columns', resetColumns: 'Reset columns', validating: 'Validating…',
+  expandRow: 'Expand row', collapseRow: 'Collapse row',
 });
+
+/** Options may be plain values or {value, label}; the key is what an HTML select stores. */
+export function optionList(options = []) {
+  return options.map(option => {
+    const value = option !== null && typeof option === 'object' ? option.value : option;
+    return {value, key: String(value), label: String(option?.label ?? value)};
+  });
+}
+
+/** Upgrades older snapshots. Version 1 had no expansion fields, so none are invented here. */
+export function migrateGridState(state) {
+  if (state?.version === 1) return {...state, version: 2};
+  if (state?.version !== 2) throw new Error('Unsupported grid state version');
+  return state;
+}
 
 export function parseEditorValue(column, draft, row) {
   if (column.parse) return column.parse(String(draft), row);
@@ -24,7 +40,13 @@ export function parseEditorValue(column, draft, row) {
     if (String(draft).toLowerCase() === 'false') return false;
     throw new Error('Enter true or false');
   }
-  if (column.editor === 'select' && !(column.editorOptions ?? []).includes(String(draft))) throw new Error('Choose an allowed option');
+  if (column.editor === 'select') {
+    // Pasted text may hold either the stored value or the visible label.
+    const options = optionList(column.editorOptions), text = String(draft);
+    const match = options.find(option => option.key === text) ?? options.find(option => option.label === text);
+    if (!match) throw new Error('Choose an allowed option');
+    return match.value;
+  }
   return draft;
 }
 
@@ -72,7 +94,7 @@ export function ColumnFilter({column, value, onChange, locale}) {
     onChange: event => onChange(event.target.value), onKeyDown: event => event.stopPropagation()};
   if (column.filterType === 'select') return h('select', common,
     h('option', {value: ''}, locale.all),
-    (column.filterOptions ?? []).map(option => h('option', {key: String(option), value: String(option)}, String(option))));
+    optionList(column.filterOptions).map(option => h('option', {key: option.key, value: option.key}, option.label)));
   return h('input', {...common, type: ['number', 'date'].includes(column.filterType) ? column.filterType : 'search'});
 }
 

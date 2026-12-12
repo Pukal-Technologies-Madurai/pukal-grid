@@ -2,9 +2,13 @@
   "minimumCoverage": 0.6,
   "releaseApproved": false,
   "blockers": [
-    "REA has inspected one local grid scenario; a complete REA review of every built-in control has not been done.",
-    "Manual keyboard and screen-reader acceptance review has not been completed.",
-    "Representative rendering, memory and high-frequency update performance budgets have not been agreed and verified.",
-    "The provisional feature inventory and documented exclusions need maintainer acceptance before a public stability claim."
+    "Hosted CI has not passed for this source.",
+    "The maintainer has not completed the task list on the App Menu trial screen."
+  ],
+  "knownLimitations": [
+    "No manual screen-reader test.",
+    "No test on a physical touch device.",
+    "No frame-time, memory or update-speed limits.",
+    "Formulas are experimental."
   ]
 }

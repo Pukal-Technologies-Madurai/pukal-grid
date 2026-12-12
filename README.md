@@ -1,8 +1,17 @@
 # Pukal Grid
 
-An independent React data grid package with virtualized rendering, client data engines, remote block loading, worker processing and opt-in SVG charts. Current version: **0.2.0-alpha.1**.
+An independent React data grid package with virtualized rendering, client data engines, remote block loading, worker processing and opt-in SVG charts. Current version: **0.2.0-beta.1**.
 
 This package is original code. It is not an AG Grid fork, drop-in API replacement, or a complete implementation of the AG Grid feature catalog. See [RESEARCH.md](RESEARCH.md) for observed behavior, supported features, limits and outstanding work.
+
+## Known limitations of this beta
+
+- **Screen readers:** roles, names and keyboard use are tested automatically, but nobody has yet tested the grid with NVDA, VoiceOver or TalkBack.
+- **Touch:** opening rows, column moving and column resizing are tested with emulated touch in Chromium only, not on a real phone or tablet.
+- **Performance:** 100,000 rows scroll correctly, but no limits for frame time, memory or update speed have been set or measured.
+- **Formulas:** experimental. They are numeric only and are not Excel formulas.
+
+The API can still change before 1.0. Saved views from 0.2.0-alpha.1 are upgraded when restored.
 
 ## Develop
 
@@ -22,7 +31,7 @@ The packed artifact is tested with React 18.3.1 and 19.3.1, including server ren
 
 ## Use in React
 
-Install the generated `.tgz` into your application with `npm install /absolute/path/to/pukal-grid-0.2.0-alpha.1.tgz`. Registry installation becomes available after publication.
+Install the generated `.tgz` into your application with `npm install /absolute/path/to/pukal-grid-0.2.0-beta.1.tgz`. Registry installation becomes available after publication.
 
 ```tsx
 import {useState} from 'react';
@@ -67,8 +76,8 @@ Keep `rows`, columns, filter/sort objects, callbacks and grouping arrays stable 
 - Predicate `filters`, quick text `query`, typed `filterExpression`, and built-in text/number/date/select filter inputs.
 - Text/number/date/select/checkbox editors with `parse`, `validate`, Enter commit, Escape cancel and error callbacks; `useGridHistory` connects edits/pastes/transactions to undo and redo.
 - Controlled/uncontrolled single or multiple row selection, `isRowSelectable`, all/filtered/page select-all, rectangular cell selection, copy and atomic paste proposals.
-- Arrow, Home/End and Page Up/Down navigation; Space toggles an eligible row selection.
-- Widths, mouse/keyboard resizing, header drag reorder, hidden columns, pinning and a column toolbar.
+- Arrow, Home/End and Page Up/Down navigation; Space toggles an eligible row selection. The header is one Tab stop: arrow keys move between headers and Shift+Left/Right resizes a column. In trees and groups, Left and Right close and open rows.
+- Widths, mouse/touch/keyboard resizing, header drag reorder, hidden columns, pinning and a column toolbar.
 - Controlled `columnState`/`onColumnStateChange`; state items can include `{id,width,hidden,pinned,order}`. The toolbar includes keyboard-accessible move-left controls.
 - Pagination (`pagination`, `pageSize`, `page`, `onPageChange`, `pageSizeOptions`, `onPageSizeChange`). Pages are zero based.
 - Fixed-height detail panels, row actions, row numbers and row/cell event hooks.
@@ -104,7 +113,7 @@ The headless `/models` module provides `compileFilter` and `filterRows`; text, n
   pivotBy={['year']} values={[{columnId: 'sales', aggregation: 'sum'}]} />
 ```
 
-Groups expand on demand; use `expandedGroupIds` and `onExpandedGroupIdsChange` for controlled expansion. Group aggregation supports `sum`, `count`, `avg`, `min`, `max`, `first` and `last`. Grouping and aggregation are memoized independently of expansion. Tree data validates missing parents, duplicate IDs and cycles and preserves ancestors of matching filtered descendants. Group and pivot keys support scalar values and Dates, not arbitrary object identity.
+Groups expand on demand; use `expandedGroupIds` and `onExpandedGroupIdsChange` for controlled expansion. Group aggregation supports `sum`, `count`, `avg`, `min`, `max`, `first` and `last`. Grouping and aggregation are memoized independently of expansion. Tree data validates missing parents, duplicate IDs and cycles and preserves ancestors of matching filtered descendants. A quick search or column filter opens the branches that contain matches; rows you opened yourself are restored when it is cleared. `buildTree` rejects rows whose parent is missing, so list those separately. Group and pivot keys support scalar values and Dates, not arbitrary object identity.
 
 The `/models` entry also exports `groupRows`, `flattenGroups`, `pivotRows`, `buildTree`, `flattenTree`, `paginateRows`, column-state helpers and a bounded immutable-snapshot `createHistory`. The React `useGridHistory` hook provides rows and handlers that connect editing, paste and transactions to application-owned undo/redo.
 
@@ -184,7 +193,7 @@ The test suite covers model correctness, remote request lifecycle, actual worker
 
 ## Publication
 
-This checkout remains an alpha. No publication was performed during this work. `prepublishOnly` runs the deliberately blocked release gate: a percentage alone does not establish stability. [feature-coverage.json](feature-coverage.json) records 45 of 64 provisional contracts implemented (70.3%); partial contracts receive zero credit. This is not a measured percentage of the entire AG Grid catalog. [release-readiness.json](release-readiness.json) records outstanding acceptance work.
+This checkout is a beta candidate and has not been published. `prepublishOnly` runs the deliberately blocked release gate: a percentage alone does not establish stability. [feature-coverage.json](feature-coverage.json) records 47 of 64 provisional contracts implemented (73.4%); partial contracts receive zero credit. This is not a measured percentage of the entire AG Grid catalog. [release-readiness.json](release-readiness.json) records outstanding acceptance work.
 
 ```sh
 npm test

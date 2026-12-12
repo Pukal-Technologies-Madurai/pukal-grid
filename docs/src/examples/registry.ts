@@ -17,6 +17,7 @@ const ChartsExample = lazy(() => import('./ChartsExample'));
 const WorkerExample = lazy(() => import('./WorkerExample'));
 const ExtensionExample = lazy(() => import('./ExtensionExample'));
 const LayoutExample = lazy(() => import('./LayoutExample'));
+const CustomEditorExample = lazy(() => import('./CustomEditorExample'));
 const AsyncValidationExample = lazy(() => import('./AsyncValidationExample'));
 import controlsSource from './ControlsExample.tsx?raw';
 import historySource from './HistoryExample.tsx?raw';
@@ -27,6 +28,7 @@ import chartsSource from './ChartsExample.tsx?raw';
 import workerSource from './WorkerExample.tsx?raw';
 import extensionSource from './ExtensionExample.tsx?raw';
 import layoutSource from './LayoutExample.tsx?raw';
+import customEditorSource from './CustomEditorExample.tsx?raw';
 import asyncValidationSource from './AsyncValidationExample.tsx?raw';
 import basicSource from './BasicExample.tsx?raw';
 import filteringSource from './FilteringExample.tsx?raw';
@@ -70,6 +72,17 @@ export const examples: Example[] = [
     instructions: ['Double-click a project code, enter ADMIN, and press Enter to see a rejected value.', 'Enter another code. It is saved after the check succeeds.', 'Change the value or press Escape during a check to cancel it.'],
     props: [
       {name: 'validateAsync', type: '(value, row, { signal }) => Promise<string | null | undefined>', description: 'Runs after validate passes. Resolve to a message to reject the value. The signal aborts superseded checks.'},
+    ],
+  },
+  {
+    id: 'custom-editors', title: 'Custom editors & labelled options', shortTitle: 'Custom editors', category: 'Interaction',
+    description: 'Use a third-party date picker as a cell editor, and show labels for values stored as numbers.',
+    tags: ['Editing', 'Date picker', 'Select options'], component: CustomEditorExample, source: customEditorSource, file: 'CustomEditorExample.tsx',
+    instructions: ['Double-click a due date and choose a day. The calendar opens outside the grid and the choice is saved at once.', 'Choose a Sunday to see a rejected value. Press Escape twice to close the calendar and cancel.', 'Change a status. The list shows labels, and the saved value is a number.'],
+    props: [
+      {name: 'renderEditor', type: '({ row, value, onChange, onCommit, onCancel, error, validating }) => ReactNode', description: 'Supply any editor. Leaving the editor and its popups saves the value; Escape cancels it. Your editor decides what Enter does.'},
+      {name: 'editorOptions / filterOptions', type: '(string | number | { value, label })[]', description: 'Choices for select editors and filters. Values keep their type. Quick search matches labels.'},
+      {name: 'searchText', type: '(row: T) => string', description: 'Text that quick search matches for a column, when it differs from the value.'},
     ],
   },
   {

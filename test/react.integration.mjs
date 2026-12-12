@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import {DataGrid} from '../src/index.js';
 import {Sparkline,downsample} from '../src/charts.js';
 const dom=new JSDOM('<div id="app"></div>',{url:'http://localhost'});
-globalThis.window=dom.window;globalThis.document=dom.window.document;globalThis.IS_REACT_ACT_ENVIRONMENT=true;
+globalThis.window=dom.window;globalThis.document=dom.window.document;globalThis.navigator??=dom.window.navigator;globalThis.IS_REACT_ACT_ENVIRONMENT=true;
 const rows=Array.from({length:1000000},(_,id)=>({id,value:1000000-id}));
 const root=createRoot(document.getElementById('app'));
 const props={rows,columns:[{id:'id'},{id:'value'}],getRowId:r=>r.id};

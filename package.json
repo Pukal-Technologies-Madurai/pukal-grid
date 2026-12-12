@@ -1,8 +1,16 @@
 {
   "name": "pukal-grid",
-  "version": "0.2.0-alpha.1",
+  "version": "0.2.0-beta.1",
   "description": "Independent virtualized React data grid with a headless data engine",
-  "keywords": ["react", "data-grid", "table", "virtualization", "typescript", "filtering", "sorting"],
+  "keywords": [
+    "react",
+    "data-grid",
+    "table",
+    "virtualization",
+    "typescript",
+    "filtering",
+    "sorting"
+  ],
   "type": "module",
   "main": "./src/index.js",
   "types": "./src/index.d.ts",
@@ -71,10 +79,12 @@
     "typecheck": "tsc --noEmit --strict --module nodenext --moduleResolution nodenext --target es2022 src/index.d.ts src/charts.d.ts src/datasource.d.ts src/worker.d.ts src/formulas.d.ts --jsx react-jsx examples/basic.tsx examples/remote.tsx examples/advanced.tsx"
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=20"
   },
   "license": "MIT",
-  "publishConfig": {"access": "public"},
+  "publishConfig": {
+    "access": "public"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Pukal-Technologies-Madurai/pukal-grid.git"
@@ -85,9 +95,10 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
-    "@playwright/test": "^1.56.1",
+    "@playwright/test": "^1.66.0",
     "@types/react": "^19.0.0",
     "esbuild": "^0.25.0",
+    "fast-check": "^4.11.0",
     "jsdom": "^26.0.0",
     "react-dom": "^19.0.0",
     "typescript": "^5.9.0"

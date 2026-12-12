@@ -16,6 +16,7 @@ const implemented = inventory.features.filter(feature => feature.status === 'imp
 const coverage = implemented / inventory.features.length;
 console.log(`Tracked contracts: ${implemented}/${inventory.features.length} (${(coverage * 100).toFixed(1)}%). Partial contracts receive zero credit.`);
 console.log(inventory.scope);
+for (const limitation of readiness.knownLimitations ?? []) console.log(`Known limitation: ${limitation}`);
 const blockers = [...readiness.blockers];
 if (coverage < readiness.minimumCoverage) blockers.push('Tracked feature coverage is below the configured minimum.');
 if (!readiness.releaseApproved) blockers.push('Maintainer release approval is not recorded.');

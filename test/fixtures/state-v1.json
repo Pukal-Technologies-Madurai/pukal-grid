@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "columns": [
+    {
+      "id": "name",
+      "width": 200,
+      "hidden": false,
+      "pinned": null,
+      "order": 0
+    },
+    {
+      "id": "team",
+      "width": 160,
+      "hidden": false,
+      "pinned": "left",
+      "order": 1
+    }
+  ],
+  "sort": [
+    {
+      "id": "name",
+      "direction": "desc"
+    }
+  ],
+  "query": "a",
+  "columnFilters": {
+    "team": "A"
+  },
+  "page": 0,
+  "pageSize": 25,
+  "density": "compact",
+  "selectedIds": [
+    1
+  ],
+  "openColumnGroups": [
+    "g"
+  ]
+}

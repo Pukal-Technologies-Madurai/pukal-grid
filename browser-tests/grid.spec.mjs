@@ -136,17 +136,22 @@ test('grouped headers and pinned rows stay aligned with the body while scrolling
   const viewport = page.locator('.sg-viewport');
   for (const left of [0, 180, 10000]) {
     await viewport.evaluate((element, value) => {element.scrollLeft = value; element.scrollTop = value;}, left);
-    await expect.poll(async () => Math.abs((await box(columnHeader(5))).x
-      - (await box(page.locator('.pg-pinned-bottom .sg-cell').filter({hasText: /^30$/}))).x)).toBeLessThan(1);
-    const header = await box(columnHeader(5));
-    const body = await box(page.locator('.sg-viewport .sg-row').nth(3).locator('.sg-cell[aria-colindex="5"]'));
-    const group = await box(sales), year = await box(columnHeader(6));
-    expect(Math.abs(header.x - body.x)).toBeLessThan(1);
-    expect(Math.abs(group.x + group.width - year.x - year.width)).toBeLessThan(1);
-    const account = await box(columnHeader(1));
-    expect(Math.abs(account.x - (await box(page.locator('.pg-pinned-top .sg-cell').first())).x)).toBeLessThan(1);
+    // Each box is measured separately, so retry until the whole scroll has rendered.
+    await expect(async () => {
+      expect(Math.abs((await box(columnHeader(5))).x
+        - (await box(page.locator('.pg-pinned-bottom .sg-cell').filter({hasText: /^30$/}))).x)).toBeLessThan(1);
+      const header = await box(columnHeader(5));
+      const body = await box(page.locator('.sg-viewport .sg-row').nth(3).locator('.sg-cell[aria-colindex="5"]'));
+      const group = await box(sales), year = await box(columnHeader(6));
+      expect(Math.abs(header.x - body.x)).toBeLessThan(1);
+      expect(Math.abs(group.x + group.width - year.x - year.width)).toBeLessThan(1);
+      const account = await box(columnHeader(1));
+      expect(Math.abs(account.x - (await box(page.locator('.pg-pinned-top .sg-cell').first())).x)).toBeLessThan(1);
+    }).toPass({timeout: 5000});
   }
   // The last body row must sit fully above the pinned section.
+  // Wait for the scroll above to render, or it removes the cell being focused.
+  await expect(page.locator('.sg-viewport .sg-cell').filter({hasText: /^Account 1$/})).toHaveCount(0);
   await page.locator('.sg-viewport .sg-cell').first().focus();
   await page.keyboard.press('Control+End');
   const last = await box(page.locator('.sg-viewport [role=gridcell]').filter({hasText: /^Account 200$/}));
@@ -178,4 +183,21 @@ test('async validation blocks, recovers and returns focus to the edited cell', a
   await page.getByRole('searchbox', {name: 'Filter Region'}).click();
   await expect(page.getByRole('gridcell', {name: 'Blurred', exact: true})).toBeVisible();
   await expect(page.getByRole('searchbox', {name: 'Filter Region'})).toBeFocused();
+});
+
+test('a key pressed just after a scroll renders still moves focus', async ({page}) => {
+  await page.goto('/');
+  await page.getByRole('combobox', {name: 'Example'}).selectOption('layout');
+  await page.getByRole('gridcell', {name: 'Account 8', exact: true}).focus();
+  // The observer runs after the scroll render but before its effects, the moment a fast key can land in.
+  await page.locator('.sg-viewport').evaluate(viewport => new Promise(resolve => {
+    const observer = new MutationObserver(() => {
+      observer.disconnect();
+      document.activeElement.dispatchEvent(new KeyboardEvent('keydown', {key: 'End', ctrlKey: true, bubbles: true, cancelable: true}));
+      resolve();
+    });
+    observer.observe(viewport, {childList: true, subtree: true});
+    viewport.scrollTop = 240;
+  }));
+  await expect.poll(() => page.evaluate(() => document.activeElement.textContent)).toBe('1194');
 });

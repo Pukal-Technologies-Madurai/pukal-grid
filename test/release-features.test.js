@@ -2,7 +2,9 @@ import {test, afterEach} from 'node:test';
 import assert from 'node:assert/strict';
 import {JSDOM} from 'jsdom';
 const dom = new JSDOM('<div id="app"></div>', {url: 'http://localhost'});
-globalThis.window = dom.window; globalThis.document = dom.window.document; globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+globalThis.window = dom.window; globalThis.document = dom.window.document;
+globalThis.navigator ??= dom.window.navigator; // Node 20 has no global navigator, which react-dom reads.
+globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 Object.defineProperty(window.HTMLElement.prototype, 'clientWidth', {configurable: true, get: () => 1000});
 const {default: React, act} = await import('react');
 const {createRoot} = await import('react-dom/client');

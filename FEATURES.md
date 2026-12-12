@@ -1,8 +1,8 @@
 # Feature contracts and release readiness
 
-This alpha implements **45 of 64 tracked contracts (70.3%)** in [feature-coverage.json](feature-coverage.json). Six contracts are partial and 13 are missing. Partial features receive zero credit. The denominator is a provisional product checklist inspired by the public AG Grid and Material React Table documentation, not an exhaustive or weighted AG Grid comparison. Feature presence does not establish quality, compatibility or performance parity.
+This beta implements **47 of 64 tracked contracts (73.4%)** in [feature-coverage.json](feature-coverage.json). Four contracts are partial and 13 are missing. Partial features receive zero credit. The denominator is a provisional product checklist inspired by the public AG Grid and Material React Table documentation, not an exhaustive or weighted AG Grid comparison. Feature presence does not establish quality, compatibility or performance parity.
 
-The package uses its own API and implementation. The inventory records evidence files and scope limits. [RESEARCH.md](RESEARCH.md) records checks executed on this checkout. The [docs/](docs/) app has 19 live examples and a feature coverage page; each View code tab imports the source used by the running demo.
+The package uses its own API and implementation. The inventory records evidence files and scope limits. [RESEARCH.md](RESEARCH.md) records checks executed on this checkout. The [docs/](docs/) app has 20 live examples and a feature coverage page; each View code tab imports the source used by the running demo.
 
 ## Built-in controls
 
@@ -17,7 +17,7 @@ The package uses its own API and implementation. The inventory records evidence 
 />
 ```
 
-Use stable column definitions and callbacks in production. `showQuickFilter` requires the toolbar; `showColumnFilters` adds a filter row independently. Column options include `filterable`, `filterType` (`text`, `number`, `date`, `select`) and `filterOptions`. Number inputs match equal numeric values; date inputs match dates; select inputs use configured values; text inputs use contains. The headless compound filter API supports richer operators. Supplying `columnFilters` or `query` makes that state controlled: implement the corresponding change callback.
+Use stable column definitions and callbacks in production. `showQuickFilter` requires the toolbar; `showColumnFilters` adds a filter row independently. Column options include `filterable`, `filterType` (`text`, `number`, `date`, `select`) and `filterOptions`. Number inputs match equal numeric values; date inputs match dates; select inputs use configured values; text inputs use contains. `filterOptions` and `editorOptions` accept plain values or `{value, label}`. Quick search matches those labels instead of the stored value; set `searchText: row => string` on a column to choose the searched text yourself. The headless compound filter API supports richer operators. Supplying `columnFilters` or `query` makes that state controlled: implement the corresponding change callback.
 
 Selection defaults to multiple eligible rows. `selectAllMode` accepts `all`, `filtered` or `page`; mixed selections expose an indeterminate checkbox. Selection is stored by stable ID across pages. Remote mode does not offer select-all across unloaded rows. `selectedIds` makes selection controlled; use `onSelectionChange` to commit updates.
 
@@ -49,7 +49,23 @@ function Invoices({initialRows}) {
 
 Native editors support text, number, date, select and checkbox. `editable` may be a row predicate. `parse` overrides default parsing; `validate` is synchronous and `validateAsync` runs after it. Date editors return an ISO date string; use `parse` if your application stores another representation. Paste parses and validates the entire batch before its callback and is bounded to 10,000 lines and 10 MB of text. Server authorization/persistence remains application-owned.
 
-`useGridHistory` retains immutable row-array snapshots up to `limit`, not a persistent indexed database. It provides `transaction({add, update, remove})`, `reset(rows)`, edit and paste handlers. New edits clear redo. `initialRows` is initial-only; call `reset` when replacing the dataset. Columns whose IDs differ from fields use `field`; nested writes require a pure immutable `valueSetter`, for example `({row, value}) => ({...row, customer: {...row.customer, name: value}})`. Setters must preserve row identity and must not mutate rows. History memory depends on retained rows and edits. The custom `renderEditor` hook exists and receives `validating`, but popup and arbitrary focus lifecycles remain partial.
+`useGridHistory` retains immutable row-array snapshots up to `limit`, not a persistent indexed database. It provides `transaction({add, update, remove})`, `reset(rows)`, edit and paste handlers. New edits clear redo. `initialRows` is initial-only; call `reset` when replacing the dataset. Columns whose IDs differ from fields use `field`; nested writes require a pure immutable `valueSetter`, for example `({row, value}) => ({...row, customer: {...row.customer, name: value}})`. Setters must preserve row identity and must not mutate rows. History memory depends on retained rows and edits.
+
+### Labelled options and custom editors
+
+```tsx
+const apps = [{value: 0, label: 'Disabled'}, {value: 1, label: 'ERP'}];
+
+{id: 'app', editable: true, editor: 'select', editorOptions: apps, filterType: 'select', filterOptions: apps,
+  format: value => apps.find(app => app.value === value)?.label}
+
+{id: 'due', editable: true, renderEditor: ({value, onChange, onCommit}) =>
+  <MyDatePicker value={value} onChange={onChange} onSelect={onCommit} />}
+```
+
+A select edit returns the option's own value, so numbers stay numbers. Paste accepts either the value or the label. Cells do not show labels automatically; use `format` or `render`.
+
+`renderEditor` receives `row`, `value`, `error`, `validating`, `onChange`, `onCommit` and `onCancel`. `onChange` followed by `onCommit` in the same event saves the new value. Leaving the editor saves it, and popups rendered through a React portal count as part of the editor. Escape cancels, unless your editor calls `preventDefault` to use Escape for its own popup. Your editor decides what Enter does. An editor that adds its popup to the page without a React portal must call `onCommit` itself.
 
 ### Asynchronous validation
 
@@ -97,9 +113,9 @@ Pinned rows are supplied by your application and are read-only. They are exclude
 
 ## State and columns
 
-`apiRef.current.getState()` returns version 1 state containing effective columns, sort, query, column filters, page, page size, density and selected IDs, plus open column groups when the grid has any. `restoreState(snapshot)` validates the whole snapshot before applying it; unknown column IDs are ignored. Controlled values emit their change callbacks and must be committed by the parent. `initialState` seeds uncontrolled values only. Persistence/storage is application-owned; catch JSON parsing and restore errors when loading external data.
+`apiRef.current.getState()` returns version 2 state containing effective columns, sort, query, column filters, page, page size, density and selected IDs, plus open column groups, open tree or group rows and open detail panels when the grid has them. `restoreState(snapshot)` also accepts version 1 snapshots and leaves currently open rows alone for them. It validates the whole snapshot before applying it; unknown column IDs are ignored. Controlled values emit their change callbacks and must be committed by the parent. `initialState` seeds uncontrolled values only. Persistence/storage is application-owned; catch JSON parsing and restore errors when loading external data.
 
-Snapshots exclude data, executable callbacks, typed external filter expressions, grouping/tree/detail expansion, cell ranges and scroll position. No schema migration beyond version 1 is provided. `getColumnState()` includes resolved width/order/visibility/pinning defaults; `setColumnState` rejects malformed widths and duplicate IDs. `autoSizeColumns(ids?, sampleSize?)` measures text from up to 1,000 rows and respects min/max widths. It does not measure custom renderer geometry. `exportCsv({selectedOnly: true})` exports selected client rows; remote export must be implemented against the application's backend.
+Snapshots exclude data, executable callbacks, typed external filter expressions, cell ranges and scroll position. `getColumnState()` includes resolved width/order/visibility/pinning defaults; `setColumnState` rejects malformed widths and duplicate IDs. `autoSizeColumns(ids?, sampleSize?)` measures text from up to 1,000 rows and respects min/max widths. It does not measure custom renderer geometry. `exportCsv({selectedOnly: true})` exports selected client rows; remote export must be implemented against the application's backend.
 
 See [examples/advanced.tsx](examples/advanced.tsx) for a strictly typechecked composition of these APIs, and [src/index.d.ts](src/index.d.ts) for the full contract.
 
@@ -107,10 +123,10 @@ See [examples/advanced.tsx](examples/advanced.tsx) for a strictly typechecked co
 
 Missing contracts are arbitrary variable row heights, row/column spans, disjoint ranges, fill handle, full-row/staged batch editing UI, server grouping/tree/pivot, live viewport push, remote master-detail, Excel import/export, PDF/print layout, integrated chart authoring, RTL and row drag ordering.
 
-Partial contracts are arbitrary custom editor lifecycle, spreadsheet formula workflows, comprehensive accessibility, representative performance budgets, touch-first interactions and complete state migrations. These limitations must remain visible in release notes; they are not covered by the 70.3% score.
+Partial contracts are spreadsheet formula workflows, comprehensive accessibility, representative performance budgets and touch-first interactions. These limitations must remain visible in release notes; they are not covered by the 73.4% score.
 
 ## Release gate
 
 `npm run release:check` runs unit/integration tests, strict typechecking and the recorded readiness checks. It deliberately exits nonzero while [release-readiness.json](release-readiness.json) has blockers or lacks maintainer release approval. `prepublishOnly` invokes that command. This is a guardrail, not a security boundary: publish with scripts enabled and never treat edited checklist flags as evidence.
 
-Before release, run the three-browser suite, fresh React consumer matrix and docs checks for the exact source being released. Complete manual assistive-technology review, agree and verify realistic frame/memory/update budgets, and accept the feature scope. CI is configured but a local run does not establish that hosted CI has passed.
+Before release, run the three-browser suite, fresh React consumer matrix and docs checks for the exact source being released. For a beta, state untested areas as known limitations in the README. Before a stable release, complete manual assistive-technology and device review, and agree and verify realistic frame/memory/update budgets. CI is configured but a local run does not establish that hosted CI has passed.

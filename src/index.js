@@ -3,7 +3,7 @@ import React, {
 } from 'react';
 import {buildRowModel, valueOf, windowRange, toCsv} from './core.js';
 import {compileFilter, groupRows, flattenGroups, buildTree, flattenTree, pivotRows} from './models.js';
-import {ColumnFilter, SelectionCheckbox, columnFiltersToExpression, defaultLocale, resolvedColumnState, validateColumnState, parseEditorValue, validateChangesAsync} from './grid-options.js';
+import {ColumnFilter, SelectionCheckbox, columnFiltersToExpression, defaultLocale, resolvedColumnState, validateColumnState, parseEditorValue, validateChangesAsync, migrateGridState, optionList} from './grid-options.js';
 import {createRowLayout} from './row-layout.js';
 import {compileColumnGroups, headerGroupRows, resolveColumnGroups} from './header-groups.js';
 export * from './core.js';
@@ -20,21 +20,28 @@ const canEdit = (column, row) => typeof column.editable === 'function' ? column.
 const isInteractive = event => event.target !== event.currentTarget &&
   event.target.closest?.('input,select,textarea,button,a,[contenteditable="true"],[role="button"]');
 
-function InlineEditor({row, column, value, onCommit, onCancel, onError, onPendingChange, locale}) {
+function InlineEditor({row, column, value, onCommit, onCancel, onError, onPendingChange, locale, messageAbove}) {
   const [draft, setDraft] = useState(column.editor === 'checkbox' ? !!value : String(value ?? ''));
   const [error, setError] = useState('');
   const [validating, setValidating] = useState(false);
   const completed = useRef(false), pending = useRef(null), wrapper = useRef(null);
+  // Read through refs so an editor can call onChange and onCommit in the same event.
+  const latestDraft = useRef(draft), latestCommit = useRef(null);
+  const focusInside = useRef(false), pressInside = useRef(false), mounted = useRef(false);
   const settle = () => {pending.current = null; setValidating(false); onPendingChange(false);};
   const fail = cause => {setError(cause instanceof Error ? cause.message : String(cause)); onError?.(cause);};
-  useEffect(() => () => {
-    if (pending.current) {pending.current.abort(); pending.current = null; onPendingChange(false);}
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      if (pending.current) {pending.current.abort(); pending.current = null; onPendingChange(false);}
+    };
   }, []);
   // A blur commit must not pull focus back from wherever the user went.
   const commit = refocus => {
     if (completed.current || pending.current) return;
     try {
-      const parsed = parseEditorValue(column, draft, row);
+      const parsed = parseEditorValue(column, latestDraft.current, row);
       const message = column.validate?.(parsed, row);
       if (message) throw new Error(message);
       if (!column.validateAsync) {onCommit(parsed, refocus); completed.current = true; return;}
@@ -43,15 +50,39 @@ function InlineEditor({row, column, value, onCommit, onCancel, onError, onPendin
       Promise.resolve().then(() => column.validateAsync(parsed, row, {signal: controller.signal})).then(result => {
         if (controller.signal.aborted) return;
         if (result) throw new Error(result);
-        const keepFocus = !!wrapper.current?.contains(document.activeElement);
+        const keepFocus = focusInside.current || !!wrapper.current?.contains(document.activeElement);
         settle(); onCommit(parsed, keepFocus); completed.current = true;
       }).catch(cause => {if (!controller.signal.aborted) {settle(); fail(cause);}});
     } catch (cause) {fail(cause);}
   };
+  latestCommit.current = commit;
   // Changing the draft makes an in-flight answer irrelevant.
   const change = next => {
     if (pending.current) {pending.current.abort(); settle();}
-    setDraft(next); setError('');
+    latestDraft.current = next; setDraft(next); setError('');
+  };
+  const cancel = () => {completed.current = true; onCancel();};
+  // React focus events also bubble from portals, so a popup counts as part of its editor.
+  // Safari does not focus a clicked button, so a press inside the popup must also count as staying.
+  const commitIfLeft = () => setTimeout(() => {
+    if (mounted.current && !focusInside.current && !pressInside.current && document.hasFocus()
+      && !wrapper.current?.contains(document.activeElement)) latestCommit.current(false);
+  }, 0);
+  useEffect(() => {
+    if (!column.renderEditor) return;
+    const begin = () => {pressInside.current = false;};
+    document.addEventListener('pointerdown', begin, true); document.addEventListener('pointerdown', commitIfLeft);
+    return () => {document.removeEventListener('pointerdown', begin, true); document.removeEventListener('pointerdown', commitIfLeft);};
+  }, []);
+  const customProps = column.renderEditor && {
+    onPointerDown: () => {pressInside.current = true;},
+    onFocus: () => {focusInside.current = true; pressInside.current = false;},
+    onBlur: () => {focusInside.current = false; commitIfLeft();},
+    onKeyDown: event => {
+      event.stopPropagation(); pressInside.current = false;
+      if (event.key === 'Escape' && !event.defaultPrevented) cancel();
+    },
+    onClick: event => event.stopPropagation(), onDoubleClick: event => event.stopPropagation(), onPaste: event => event.stopPropagation(),
   };
   const inputProps = {
       autoFocus: true, 'aria-label': `${locale.edit} ${column.header ?? column.id}`,
@@ -61,14 +92,14 @@ function InlineEditor({row, column, value, onCommit, onCancel, onError, onPendin
       onKeyDown: event => {
         event.stopPropagation();
         if (event.key === 'Enter') {event.preventDefault(); commit(true);}
-        if (event.key === 'Escape') {completed.current = true; onCancel();}
+        if (event.key === 'Escape') cancel();
       },
     };
-  const editor = column.renderEditor ? column.renderEditor({row, value: draft, onChange: change, onCommit: () => commit(true), onCancel, error, validating})
-    : column.editor === 'select' ? h('select', {...inputProps, value: draft}, (column.editorOptions ?? []).map(option =>
-      h('option', {key: String(option), value: String(option)}, String(option))))
+  const editor = column.renderEditor ? column.renderEditor({row, value: draft, onChange: change, onCommit: () => latestCommit.current(true), onCancel: cancel, error, validating})
+    : column.editor === 'select' ? h('select', {...inputProps, value: draft}, optionList(column.editorOptions).map(option =>
+      h('option', {key: option.key, value: option.key}, option.label)))
     : h('input', {...inputProps, type: column.editor ?? 'text', ...(column.editor === 'checkbox' ? {checked: draft} : {value: draft})});
-  return h('div', {ref: wrapper, className: 'pg-editor'}, editor,
+  return h('div', {...customProps, ref: wrapper, className: `pg-editor${messageAbove ? ' pg-message-above' : ''}`}, editor,
     validating && h('span', {role: 'status', className: 'pg-edit-status'}, locale.validating),
     error && h('span', {role: 'alert', className: 'pg-edit-error'}, error));
 }
@@ -116,7 +147,7 @@ export function DataGrid({
   const [internalSelected, setSelected] = useState(() => new Set(initialState?.selectedIds ?? []));
   const selectedIds = controlledSelected ?? internalSelected;
   const selectionEnabled = enableRowSelection || !!onSelectionChange;
-  const [internalDetails, setDetails] = useState(EMPTY_SET);
+  const [internalDetails, setDetails] = useState(() => new Set(initialState?.expandedDetailIds ?? []));
   const expandedDetails = controlledDetails ?? internalDetails;
   const [fullscreen, setFullscreen] = useState(false);
   const gridRef = useRef(null);
@@ -140,7 +171,7 @@ export function DataGrid({
   const [internalSort, setSort] = useState(initialState?.sort ?? EMPTY);
   const [internalColumns, setColumns] = useState(() => validateColumnState(initialState?.columns ?? EMPTY, columns));
   const [internalPage, setPage] = useState(initialState?.page ?? 0);
-  const [internalExpanded, setExpanded] = useState(EMPTY_SET);
+  const [internalExpanded, setExpanded] = useState(() => new Set(initialState?.expandedRowIds ?? []));
   const [scroll, setScroll] = useState({top: 0, physicalTop: 0, left: 0, width: 800});
   const [focus, setFocus] = useState({row: 0, col: 0});
   const [range, setRange] = useState(null);
@@ -148,6 +179,8 @@ export function DataGrid({
   const viewport = useRef(null), pendingFocus = useRef(false);
   const validationPending = useRef(false), pasteRequest = useRef(null), previousCount = useRef(0);
   const [pasting, setPasting] = useState(false);
+  const [headerFocus, setHeaderFocus] = useState({col: 0}), [dropTarget, setDropTarget] = useState(null);
+  const pendingHeader = useRef(false), headerRefs = useRef(new Map()), suppressClick = useRef(false);
   const groupModel = useMemo(() => compileColumnGroups(columnGroups, columns), [columnGroups, columns]);
   const [internalOpenGroups, setOpenGroups] = useState(() => new Set(initialState?.openColumnGroups ??
     [...groupModel.byId.values()].filter(group => group.openByDefault).map(group => group.id)));
@@ -190,8 +223,14 @@ export function DataGrid({
     if (manual || (!filterExpression && !Object.keys(columnFilters).length)) return rows;
     return rows.filter(compileFilter(activeFilter, columns));
   }, [rows, columns, activeFilter, filterExpression, columnFilters, manual]);
-  const model = useMemo(() => manual ? rows : buildRowModel(filteredRows, columns, {sort, filters, query}),
-    [rows, filteredRows, columns, sort, filters, query, manual]);
+  // Quick search should find the text people see, so labelled options are searched by label.
+  const searchColumns = useMemo(() => columns.map(column => {
+    if (column.searchText || ![column.filterOptions, column.editorOptions].some(list => list?.some(option => option?.label !== undefined))) return column;
+    const labels = new Map(optionList(column.editorOptions).concat(optionList(column.filterOptions)).map(option => [option.key, option.label]));
+    return {...column, searchText: row => {const value = valueOf(row, column); return labels.get(String(value)) ?? String(value ?? '');}};
+  }), [columns]);
+  const model = useMemo(() => manual ? rows : buildRowModel(filteredRows, searchColumns, {sort, filters, query}),
+    [rows, filteredRows, searchColumns, sort, filters, query, manual]);
   const hierarchy = useMemo(() => {
     if (treeParentId) {
       // Validate the source tree, then retain ancestors of matching descendants.
@@ -199,8 +238,7 @@ export function DataGrid({
       let treeRows = model;
       if (model.length !== rows.length) {
         const source = new Map(rows.map(row => [getRowId(row), row]));
-        const matched = new Set(model.map(getRowId));
-        const keep = new Set(matched);
+        const keep = new Set(model.map(getRowId));
         for (const row of model) {
           let parent = treeParentId(row);
           while (parent != null && !keep.has(parent)) {
@@ -208,19 +246,29 @@ export function DataGrid({
             parent = treeParentId(source.get(parent));
           }
         }
-        treeRows = [...model, ...rows.filter(row => keep.has(getRowId(row)) && !matched.has(getRowId(row)))];
+        // Sort ancestors together with matches so siblings keep their order.
+        treeRows = buildRowModel(rows.filter(row => keep.has(getRowId(row))), columns, {sort});
       }
       const visibleTree = treeRows === rows ? tree : buildTree(treeRows, {getRowId, getParentId: treeParentId});
       return visibleTree;
     }
     return groupBy.length ? groupRows(model, columns, {groupBy, aggregations, getRowId}) : null;
-  }, [rows, model, columns, groupBy, treeParentId, aggregations, getRowId]);
+  }, [rows, model, columns, sort, groupBy, treeParentId, aggregations, getRowId]);
+  // A match inside a closed branch must be visible, so a search opens every branch that holds one.
+  // Rows closed during that search are remembered only until it changes.
+  const searching = !!treeParentId && !manual && (!!query || Object.values(columnFilters).some(Boolean));
+  const searchToken = useMemo(() => ({}), [query, columnFilters]);
+  const [searchClosed, setSearchClosed] = useState({token: null, ids: EMPTY_SET});
+  const branchIds = useMemo(() => new Set(treeParentId ? rows.map(treeParentId).filter(id => id != null) : []), [rows, treeParentId]);
+  const openIds = useMemo(() => !searching ? expanded
+    : searchClosed.token === searchToken ? new Set([...branchIds].filter(id => !searchClosed.ids.has(id))) : 'all',
+  [searching, expanded, searchClosed, searchToken, branchIds]);
   const nodes = useMemo(() => {
     if (!hierarchy) return null;
-    return treeParentId ? flattenTree(hierarchy, expanded)
+    return treeParentId ? flattenTree(hierarchy, openIds)
       .map(node => ({...node, type: 'row', treeChildren: node.children.length > 0}))
-      : flattenGroups(hierarchy, expanded);
-  }, [hierarchy, expanded, treeParentId]);
+      : flattenGroups(hierarchy, openIds);
+  }, [hierarchy, openIds, treeParentId]);
   const sourceCount = virtualRowCount ?? nodes?.length ?? model.length;
   const requestedPage = controlledPage ?? internalPage;
   const pageCount = Math.max(1, Math.ceil(sourceCount / pageSize));
@@ -339,11 +387,16 @@ export function DataGrid({
     if (el && el.scrollTop > limit) {el.scrollTop = limit; syncScroll();}
   }, [physicalHeight, bodyHeight, syncScroll]);
   useEffect(() => {
-    if (pendingFocus.current) {
+    // A leftover effect from an earlier render must not consume a newer request, so moves name their target.
+    if (pendingFocus.current === true || pendingFocus.current === focus) {
       const cell = cellRefs.current.get(`${focus.row}:${focus.col}`);
       if (cell) {cell.focus({preventScroll: true}); pendingFocus.current = false;}
     }
   }, [focus, start, end, scroll.left, editing]);
+  useEffect(() => {
+    const button = pendingHeader.current === headerFocus && headerRefs.current.get(headerFocus.col);
+    if (button) {button.focus({preventScroll: true}); pendingHeader.current = false;}
+  }, [headerFocus, scroll.left]);
   useEffect(() => {
     setRange(null); setEditing(null);
     const oldCount = previousCount.current;
@@ -377,11 +430,14 @@ export function DataGrid({
     for (const id of selectionCandidates) {if (remove) next.delete(id); else next.add(id);}
     updateSelection(next);
   };
+  const setDetailIds = next => {
+    if (controlledDetails === undefined) setDetails(next);
+    onExpandedDetailIdsChange?.(next);
+  };
   const toggleDetails = id => {
     const next = new Set(expandedDetails);
     if (next.has(id)) next.delete(id); else next.add(id);
-    if (controlledDetails === undefined) setDetails(next);
-    onExpandedDetailIdsChange?.(next);
+    setDetailIds(next);
   };
   const resetPage = () => {if (controlledPage === undefined) setPage(0); onPageChange?.(0);};
   const updateQuery = next => {if (controlledQuery === undefined) setQuery(next); onQueryChange?.(next); resetPage();};
@@ -404,7 +460,9 @@ export function DataGrid({
     }).map(column => column.id).filter(id => id !== sourceId);
     const targetIndex = ordered.indexOf(targetId);
     if (targetIndex < 0) return;
-    ordered.splice(targetIndex, 0, sourceId);
+    // Land on the far side of the target, so moving to an adjacent column always changes the order.
+    const shown = id => displayColumns.findIndex(column => column.id === id);
+    ordered.splice(targetIndex + (shown(sourceId) < shown(targetId) ? 1 : 0), 0, sourceId);
     const next = ordered.map((id, order) => ({...columnState.find(item => item.id === id), id, order}));
     if (controlledColumns === undefined) setColumns(next);
     onColumnStateChange?.(next);
@@ -413,9 +471,12 @@ export function DataGrid({
     if (controlledExpanded === undefined) setExpanded(next);
     onExpandedGroupIdsChange?.(next);
   };
+  const expandedList = () => expanded !== 'all' ? [...expanded]
+    : treeParentId ? [...branchIds] : nodes.filter(node => node.type === 'group').map(node => node.id);
   const toggleGroup = id => {
-    const next = new Set(expanded === 'all' ? nodes.filter(n => n.type === 'group' || n.treeChildren).map(n => n.id) : expanded);
+    const next = new Set(searching ? searchClosed.token === searchToken ? searchClosed.ids : [] : expandedList());
     if (next.has(id)) next.delete(id); else next.add(id);
+    if (searching) {setSearchClosed({token: searchToken, ids: next}); return;}
     setExpandedIds(next);
   };
   const updateOpenGroups = next => {
@@ -440,6 +501,20 @@ export function DataGrid({
     viewport.current.scrollTop = 0;
     syncScroll();
   };
+  const revealColumn = index => {
+    const el = viewport.current, item = layout.items[index];
+    if (!item || item.column.pinned) return;
+    if (item.left < el.scrollLeft + layout.pinnedLeft) el.scrollLeft = Math.max(0, item.left - layout.pinnedLeft);
+    else if (item.left + item.width > el.scrollLeft + el.clientWidth - layout.pinnedRight) {
+      el.scrollLeft = item.left + item.width - el.clientWidth + layout.pinnedRight;
+    }
+  };
+  const focusHeader = index => {
+    const next = {col: clamp(index, 0, Math.max(0, layout.items.length - 1))};
+    pendingHeader.current = next;
+    setHeaderFocus(next);
+    revealColumn(next.col); syncScroll();
+  };
   const moveFocus = (row, col, extend = false) => {
     if (!Number.isFinite(row) || !Number.isFinite(col)) throw new RangeError('Focus indices must be finite');
     row = Math.floor(row); col = Math.floor(col);
@@ -447,7 +522,7 @@ export function DataGrid({
     // Cell ranges stay within body rows.
     if (cellSelection && extend && isBodyRow(focus.row)) next.row = clamp(next.row, 0, count - 1);
     if (entryAt(next.row)?.type === 'detail') next.row = next.row > focus.row && next.row + 1 < count ? next.row + 1 : Math.max(0, next.row - 1);
-    pendingFocus.current = true;
+    pendingFocus.current = next;
     setFocus(next);
     if (!isBodyRow(next.row)) setRange(null);
     else if (cellSelection) {
@@ -460,13 +535,7 @@ export function DataGrid({
       if (top < logicalTop) el.scrollTop = top / scrollScale;
       else if (top + rowSize(next.row) > logicalTop + bodyHeight) el.scrollTop = (top + rowSize(next.row) - bodyHeight) / scrollScale;
     }
-    const item = layout.items[next.col];
-    if (item && !item.column.pinned) {
-      if (item.left < el.scrollLeft + layout.pinnedLeft) el.scrollLeft = Math.max(0, item.left - layout.pinnedLeft);
-      else if (item.left + item.width > el.scrollLeft + el.clientWidth - layout.pinnedRight) {
-        el.scrollLeft = item.left + item.width - el.clientWidth + layout.pinnedRight;
-      }
-    }
+    revealColumn(next.col);
     syncScroll();
   };
   const beginEdit = (entry, column) => {
@@ -506,11 +575,16 @@ export function DataGrid({
     });
     setColumnState(next);
   };
-  const getState = () => ({version: 1, columns: resolvedColumnState(columns, columnState), sort: [...sort],
+  const hierarchical = !!(groupBy.length || treeParentId);
+  const isExpandable = entry => entry.type === 'group' || !!entry.treeChildren;
+  const isExpanded = entry => openIds === 'all' || openIds.has(entry.id);
+  const getState = () => ({version: 2, columns: resolvedColumnState(columns, columnState), sort: [...sort],
     query, columnFilters: {...columnFilters}, page, pageSize, density, selectedIds: [...selectedIds],
-    ...(groupModel.depth && {openColumnGroups: [...openGroups]})});
-  const restoreState = state => {
-    if (!state || state.version !== 1) throw new Error('Unsupported grid state version');
+    ...(groupModel.depth && {openColumnGroups: [...openGroups]}),
+    ...(hierarchical && {expandedRowIds: expandedList()}),
+    ...(renderDetailPanel && {expandedDetailIds: [...expandedDetails]})});
+  const restoreState = saved => {
+    const state = migrateGridState(saved);
     // Validate the complete snapshot before applying any fields.
     const nextColumns = validateColumnState(state.columns, columns);
     if (!Array.isArray(state.sort) || state.sort.some(rule => !columns.some(c => c.id === rule.id) || !['asc', 'desc'].includes(rule.direction))) throw new Error('Invalid saved sort');
@@ -519,6 +593,9 @@ export function DataGrid({
     if (!state.columnFilters || typeof state.columnFilters !== 'object' || Array.isArray(state.columnFilters) || Object.values(state.columnFilters).some(v => typeof v !== 'string')) throw new Error('Invalid saved filters');
     if (!Array.isArray(state.selectedIds) || state.selectedIds.some(id => !['string', 'number'].includes(typeof id))) throw new Error('Invalid saved selection');
     if (state.openColumnGroups !== undefined && (!Array.isArray(state.openColumnGroups) || state.openColumnGroups.some(id => typeof id !== 'string'))) throw new Error('Invalid saved column groups');
+    for (const ids of [state.expandedRowIds, state.expandedDetailIds]) {
+      if (ids !== undefined && (!Array.isArray(ids) || ids.some(id => !['string', 'number'].includes(typeof id)))) throw new Error('Invalid saved expanded rows');
+    }
     compileFilter(columnFiltersToExpression(state.columnFilters, columns), columns);
     setColumnState(nextColumns);
     if (controlledSort === undefined) setSort(state.sort); onSortChange?.(state.sort);
@@ -526,6 +603,8 @@ export function DataGrid({
     if (controlledPage === undefined) setPage(state.page); onPageChange?.(state.page);
     updateSelection(new Set(state.selectedIds));
     if (state.openColumnGroups) updateOpenGroups(new Set(state.openColumnGroups.filter(id => groupModel.byId.has(id))));
+    if (state.expandedRowIds) setExpandedIds(new Set(state.expandedRowIds));
+    if (state.expandedDetailIds) setDetailIds(new Set(state.expandedDetailIds));
   };
   useEffect(() => {
     if (!apiRef) return;
@@ -543,6 +622,21 @@ export function DataGrid({
     };
     return () => {apiRef.current = null;};
   });
+  const firstDataIndex = displayColumns.findIndex(column => !column.internal);
+  const resizeBy = (item, delta) => changeColumn(item.column.id, {
+    width: clamp(item.width + delta, item.column.minWidth ?? 48, item.column.maxWidth ?? 2000),
+  });
+  const headerKeyDown = (event, item) => {
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    const step = {ArrowLeft: -1, ArrowRight: 1}[event.key];
+    if (step && event.shiftKey) {if (item.column.resizable !== false) resizeBy(item, step * 10);}
+    else if (step) focusHeader(item.index + step);
+    else if (event.key === 'Home') focusHeader(0);
+    else if (event.key === 'End') focusHeader(layout.items.length - 1);
+    else if (event.key === 'ArrowDown' && count + topCount + bottomCount) moveFocus(firstRow, item.index);
+    else return;
+    event.preventDefault();
+  };
   const keyDown = (event, rowIndex, item, entry) => {
     if (isInteractive(event)) return;
     const key = event.key;
@@ -556,6 +650,15 @@ export function DataGrid({
       const row = Math.floor(next / size);
       if (row >= firstRow && row <= lastRow) {event.preventDefault(); moveFocus(row, next - row * size);}
       return;
+    }
+    if (hierarchical && item.index === firstDataIndex && !event.shiftKey && !event.ctrlKey && !event.metaKey && !event.altKey) {
+      if (key === 'ArrowRight' && isExpandable(entry) && !isExpanded(entry)) {event.preventDefault(); toggleGroup(entry.id); return;}
+      if (key === 'ArrowLeft' && isExpandable(entry) && isExpanded(entry)) {event.preventDefault(); toggleGroup(entry.id); return;}
+      if (key === 'ArrowLeft' && entry.depth > 0) {
+        let parent = rowIndex - 1;
+        while (parent >= 0 && (entryAt(parent).type === 'detail' || entryAt(parent).depth >= entry.depth)) parent--;
+        if (parent >= 0) {event.preventDefault(); moveFocus(parent, item.index); return;}
+      }
     }
     const pageRows = Math.max(1, Math.floor(bodyHeight / rowHeight));
     const commands = {
@@ -626,11 +729,56 @@ export function DataGrid({
     const move = pointer => changeColumn(item.column.id, {
       width: clamp(item.width + pointer.clientX - x, item.column.minWidth ?? 48, item.column.maxWidth ?? 2000),
     });
-    const finish = () => {window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', finish);};
-    window.addEventListener('pointermove', move); window.addEventListener('pointerup', finish, {once: true});
+    const finish = () => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', finish); window.removeEventListener('pointercancel', finish);
+    };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', finish); window.addEventListener('pointercancel', finish);
+    dragCleanup.current = finish;
+  };
+  // Pointer events cover mouse, pen and touch; HTML drag events are unreliable on touch screens.
+  const startReorder = (event, item) => {
+    suppressClick.current = false;
+    if (event.button !== 0 || item.column.internal || event.target.closest('.pg-resize,input')) return;
+    dragCleanup.current?.();
+    const {clientX: x, clientY: y, pointerId} = event;
+    let dragging = false, target = null;
+    const move = pointer => {
+      if (pointer.pointerId !== pointerId) return;
+      dragging ||= Math.hypot(pointer.clientX - x, pointer.clientY - y) > 6;
+      if (!dragging) return;
+      const header = document.elementFromPoint(pointer.clientX, pointer.clientY)?.closest('[data-pg-column]');
+      target = header && gridRef.current.contains(header) && header.dataset.pgColumn !== item.column.id ? header.dataset.pgColumn : null;
+      setDropTarget(target);
+    };
+    const finish = () => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', drop); window.removeEventListener('pointercancel', finish);
+      setDropTarget(null);
+    };
+    const drop = pointer => {
+      if (pointer.pointerId !== pointerId) return;
+      finish();
+      if (!dragging) return;
+      // The click that follows a drag must not sort the column.
+      suppressClick.current = true;
+      setTimeout(() => {suppressClick.current = false;}, 0);
+      if (target) reorderColumn(item.column.id, target);
+    };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', drop); window.addEventListener('pointercancel', finish);
     dragCleanup.current = finish;
   };
   const activeRow = clamp(focus.row, firstRow, lastRow);
+  // Keep one reachable cell when the focused row or column is scrolled out of the DOM.
+  let tabRow = activeRow;
+  if (isBodyRow(activeRow) && (activeRow < start || activeRow >= end)) {
+    tabRow = Math.min(end - 1, start + (start ? Math.floor(overscan) : 0));
+    if (entryAt(tabRow)?.type === 'detail') tabRow--;
+  }
+  const inView = col => visible.some(item => item.index === col) ? col : visible[0]?.index;
+  const tabCol = inView(Math.min(focus.col, layout.items.length - 1)), headerStop = inView(headerFocus.col);
   const bodyAriaOffset = headerRowCount + topCount + pageOffset + 1;
   const renderRow = (entry, index, top, ariaRowIndex) => {
     const rowPinned = entry.type === 'pinned' ? entry.section : undefined;
@@ -645,10 +793,10 @@ export function DataGrid({
     }
     return h('div', {
       role: 'row', key: `${entry.type}:${entry.id}`, 'aria-rowindex': ariaRowIndex,
-      'aria-selected': entry.type === 'row' ? selectedIds.has(entry.id) : undefined,
-      'aria-level': !rowPinned && (groupBy.length || treeParentId) ? entry.depth + 1 : undefined,
-      'aria-expanded': entry.type === 'group' || entry.treeChildren ? expanded === 'all' || expanded.has(entry.id) : undefined,
-      className: `sg-row${entry.type === 'group' ? ' pg-group' : ''}${rowPinned ? ' pg-pinned-row' : ''}`,
+      'aria-selected': entry.type === 'row' && (selectionEnabled || selectedIds.size) ? selectedIds.has(entry.id) : undefined,
+      'aria-level': !rowPinned && hierarchical ? entry.depth + 1 : undefined,
+      'aria-expanded': isExpandable(entry) ? isExpanded(entry) : undefined,
+      className: `sg-row${entry.type === 'row' && editing?.id === entry.id ? ' pg-editing' : ''}${entry.type === 'group' ? ' pg-group' : ''}${rowPinned ? ' pg-pinned-row' : ''}`,
       onClick: event => {if (hasData && !isInteractive(event)) onRowClick?.({row: entry.row, rowId, event, ...pinnedInfo});},
       style: {position: 'absolute', top,
         width: Math.max(layout.width, scroll.width), height: rowHeight},
@@ -658,17 +806,23 @@ export function DataGrid({
       const isEditing = entry.type === 'row' && editing?.id === entry.id && editing?.columnId === column.id;
       const inRange = range && index >= Math.min(range.anchor.row, range.focus.row) && index <= Math.max(range.anchor.row, range.focus.row)
         && item.index >= Math.min(range.anchor.col, range.focus.col) && item.index <= Math.max(range.anchor.col, range.focus.col);
+      // Toggles leave focus on the cell, where arrow keys work.
+      const toggle = () => {
+        const target = {row: index, col: item.index};
+        toggleGroup(entry.id); pendingFocus.current = target; setFocus(target);
+      };
       let content;
       if (entry.type === 'loading') content = h('span', {className: 'pg-loading-cell'}, locale.loading);
       else if (rowPinned && column.internal) content = '';
       else if (column.id === '__pg_row_number') content = (entry.dataIndex ?? index + pageOffset) + 1;
-      else if ((entry.type === 'group' || entry.treeChildren) && item.index === displayColumns.findIndex(column => !column.internal)) content = h('button', {
-        type: 'button', className: 'pg-group-toggle', style: {paddingLeft: 8 + entry.depth * 16},
-        'aria-expanded': expanded === 'all' || expanded.has(entry.id),
-        onClick: () => toggleGroup(entry.id),
-      }, expanded === 'all' || expanded.has(entry.id) ? '▾ ' : '▸ ', entry.treeChildren ? String(value ?? '') : String(entry.key ?? '(empty)'), entry.treeChildren ? '' : ` (${entry.rowCount})`);
+      else if (entry.type === 'group' && item.index === firstDataIndex) content = h('button', {
+        type: 'button', tabIndex: -1, className: 'pg-group-toggle', style: {paddingLeft: 8 + entry.depth * 16},
+        'aria-expanded': isExpanded(entry), onClick: toggle,
+      }, isExpanded(entry) ? '▾ ' : '▸ ', String(entry.key ?? '(empty)'), ` (${entry.rowCount})`);
       else if (isEditing) content = h(InlineEditor, {
         key: `${entry.id}:${column.id}`, row: entry.row, column, value, onError: onEditError, locale,
+        // Near the bottom edge the message would be clipped, so it opens upwards.
+        messageAbove: rowOffset(index) - scroll.top > bodyHeight / 2,
         onPendingChange: value => {validationPending.current = value;},
         onCommit: (next, refocus) => {onCellEdit({id: entry.id, row: entry.row, columnId: column.id, value: next}); setEditing(null); if (refocus) pendingFocus.current = true;},
         onCancel: () => {setEditing(null); pendingFocus.current = true;},
@@ -676,9 +830,16 @@ export function DataGrid({
       else content = hasData && column.render
         ? column.render({row: entry.row, value, rowId, ...pinnedInfo})
         : column.format ? column.format(value, entry.row) : String(value ?? '');
+      if (treeParentId && entry.type === 'row' && item.index === firstDataIndex) {
+        content = h('div', {className: 'pg-tree-cell', style: {paddingLeft: entry.depth * 16}},
+          entry.treeChildren ? h('button', {type: 'button', tabIndex: -1, className: 'pg-group-toggle pg-tree-toggle',
+            'aria-label': isExpanded(entry) ? locale.collapseRow : locale.expandRow, 'aria-expanded': isExpanded(entry), onClick: toggle,
+          }, isExpanded(entry) ? '▾' : '▸') : h('span', {className: 'pg-tree-toggle'}),
+          h('div', {className: 'pg-tree-content'}, content));
+      }
       return h('div', {
         role: 'gridcell', key: column.id, 'aria-colindex': item.index + 1,
-        tabIndex: index === activeRow && item.index === Math.min(focus.col, layout.items.length - 1) ? 0 : -1,
+        tabIndex: index === tabRow && item.index === tabCol ? 0 : -1,
         className: `sg-cell${inRange ? ' pg-cell-selected' : ''}`, style: cellStyle(item),
         ref: element => {const key = `${index}:${item.index}`; if (element) cellRefs.current.set(key, element); else cellRefs.current.delete(key);},
         onFocus: () => setFocus({row: index, col: item.index}),
@@ -767,31 +928,34 @@ export function DataGrid({
         const column = item.column, rule = sort.find(s => s.id === column.id);
         return h('div', {role: 'columnheader', key: column.id, 'aria-colindex': item.index + 1,
           // Otherwise the resize separator's value becomes part of the announced name.
-          'aria-label': column.header ?? column.id,
-          draggable: true,
-          onDragStart: event => event.dataTransfer.setData('application/x-pukal-column', column.id),
-          onDragOver: event => {if ([...event.dataTransfer.types].includes('application/x-pukal-column')) event.preventDefault();},
-          onDrop: event => {event.preventDefault(); reorderColumn(event.dataTransfer.getData('application/x-pukal-column'), column.id);},
+          'aria-label': column.header ?? column.id, 'data-pg-column': column.internal ? undefined : column.id,
+          className: dropTarget === column.id ? 'pg-drop-target' : undefined,
+          onPointerDown: event => startReorder(event, item),
           'aria-sort': rule ? (rule.direction === 'asc' ? 'ascending' : 'descending') : 'none', style: cellStyle(item, true)},
           item.index === 0 && selectionEnabled && selectionMode === 'multiple' && virtualRowCount === undefined &&
             h(SelectionCheckbox, {className: 'pg-select-all', 'aria-label': locale.selectAll, checked: !!selectionCandidates.length && selectedCandidateCount === selectionCandidates.length,
               mixed: selectedCandidateCount > 0 && selectedCandidateCount < selectionCandidates.length, disabled: !selectionCandidates.length, onChange: selectAll}),
           h('button', {type: 'button', className: item.index === 0 && selectionEnabled && selectionMode === 'multiple' && virtualRowCount === undefined ? 'pg-header-with-selection' : undefined,
-            disabled: column.sortable === false,
+            // aria-disabled keeps unsortable headers reachable for resizing.
+            'aria-disabled': column.sortable === false || undefined, tabIndex: item.index === headerStop ? 0 : -1,
+            'aria-keyshortcuts': column.resizable === false ? undefined : 'Shift+ArrowLeft Shift+ArrowRight',
+            ref: element => {if (element) headerRefs.current.set(item.index, element); else headerRefs.current.delete(item.index);},
+            onFocus: () => {if (headerFocus.col !== item.index) setHeaderFocus({col: item.index});},
+            onKeyDown: event => headerKeyDown(event, item),
             onClick: event => {
-              if (column.sortable === false) return;
+              if (column.sortable === false || suppressClick.current) return;
               const next = rule?.direction === 'desc' ? null : {id: column.id, direction: rule ? 'desc' : 'asc'};
               const rules = event.shiftKey ? sort.filter(s => s.id !== column.id) : [];
               if (next) rules.push(next);
               if (controlledSort === undefined) setSort(rules);
               onSortChange?.(rules);
             }}, column.header ?? column.id, rule ? (rule.direction === 'asc' ? ' ↑' : ' ↓') : ''),
-          column.resizable !== false && h('div', {role: 'separator', tabIndex: 0, className: 'pg-resize',
+          column.resizable !== false && h('div', {role: 'separator', tabIndex: -1, className: 'pg-resize',
             'aria-label': `${locale.resize} ${column.header ?? column.id}`, 'aria-orientation': 'vertical',
             'aria-valuemin': column.minWidth ?? 48, 'aria-valuemax': column.maxWidth ?? 2000, 'aria-valuenow': item.width,
             onPointerDown: event => startResize(event, item),
             onKeyDown: event => {if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
-              event.preventDefault(); changeColumn(column.id, {width: clamp(item.width + (event.key === 'ArrowLeft' ? -10 : 10), column.minWidth ?? 48, column.maxWidth ?? 2000)});
+              event.preventDefault(); resizeBy(item, event.key === 'ArrowLeft' ? -10 : 10);
             }},
           }));
       }))),
