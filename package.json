@@ -2,6 +2,7 @@
   "name": "pukal-grid",
   "version": "0.2.0-alpha.1",
   "description": "Independent virtualized React data grid with a headless data engine",
+  "keywords": ["react", "data-grid", "table", "virtualization", "typescript", "filtering", "sorting"],
   "type": "module",
   "main": "./src/index.js",
   "types": "./src/index.d.ts",
@@ -43,7 +44,15 @@
     "work-benchmark.mjs",
     "test",
     "CHANGELOG.md",
-    "examples"
+    "examples",
+    "FEATURES.md",
+    "ROADMAP.md",
+    "PUBLISHING.md",
+    "feature-coverage.json",
+    "release-readiness.json",
+    "scripts",
+    "browser-tests",
+    "playwright.config.mjs"
   ],
   "sideEffects": [
     "**/*.css"
@@ -52,16 +61,20 @@
     "react": "^18.0.0 || ^19.0.0"
   },
   "scripts": {
-    "test": "node --test",
+    "test": "node scripts/test.mjs",
     "benchmark": "node work-benchmark.mjs",
-    "prepublishOnly": "npm test",
+    "prepublishOnly": "npm run release:check",
+    "test:browser": "playwright test",
+    "test:compatibility": "node scripts/compatibility.mjs",
+    "release:check": "npm test && npm run typecheck && npm --prefix docs test && npm --prefix docs run build && node scripts/release-check.mjs",
     "test:react": "node test/react.integration.mjs",
-    "typecheck": "tsc --noEmit --strict --module nodenext --moduleResolution nodenext --target es2022 src/index.d.ts src/charts.d.ts src/datasource.d.ts src/worker.d.ts src/formulas.d.ts --jsx react-jsx examples/basic.tsx examples/remote.tsx"
+    "typecheck": "tsc --noEmit --strict --module nodenext --moduleResolution nodenext --target es2022 src/index.d.ts src/charts.d.ts src/datasource.d.ts src/worker.d.ts src/formulas.d.ts --jsx react-jsx examples/basic.tsx examples/remote.tsx examples/advanced.tsx"
   },
   "engines": {
     "node": ">=18"
   },
   "license": "MIT",
+  "publishConfig": {"access": "public"},
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Pukal-Technologies-Madurai/pukal-grid.git"
@@ -71,7 +84,10 @@
     "url": "https://github.com/Pukal-Technologies-Madurai/pukal-grid/issues"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.56.1",
     "@types/react": "^19.0.0",
+    "esbuild": "^0.25.0",
     "jsdom": "^26.0.0",
     "react-dom": "^19.0.0",
     "typescript": "^5.9.0"

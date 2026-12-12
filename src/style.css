@@ -3,20 +3,23 @@
   --pg-header: #f4f6f9;
   --pg-border: #d9dfe7;
   --pg-accent: #265ad9;
+  --pg-foreground: #17212f;
+  --pg-selection: #e8f0ff;
   font: 13px/1.4 system-ui, sans-serif;
   border: 1px solid var(--pg-border);
-  color: #17212f;
+  color: var(--pg-foreground);
   background: var(--pg-background);
   position: relative;
   box-sizing: border-box;
 }
 .sg-grid * {box-sizing: border-box;}
+:where(.sg-grid) button {color: inherit; background: var(--pg-background); border: 1px solid var(--pg-border); border-radius: 4px; font: inherit;}
 .sg-header {background: var(--pg-header); border-bottom: 1px solid var(--pg-border); position: relative; overflow: hidden; font-weight: 600;}
 .sg-header button {border: 0; background: transparent; color: inherit; font: inherit; width: 100%; height: 100%; text-align: left; padding: 0 12px; cursor: pointer;}
 .sg-cell {display: flex; align-items: center; padding: 0 12px; overflow: hidden; white-space: nowrap; border-right: 1px solid var(--pg-border); border-bottom: 1px solid var(--pg-border);}
-.sg-row[aria-selected=true] {background: #e8f0ff;}
+.sg-row[aria-selected=true] {background: var(--pg-selection);}
 .sg-cell:focus-visible, .sg-header button:focus-visible, .pg-resize:focus-visible {outline: 2px solid var(--pg-accent); outline-offset: -2px;}
-.pg-cell-selected {box-shadow: inset 0 0 0 1px var(--pg-accent); background: #e8f0ff;}
+.pg-cell-selected {box-shadow: inset 0 0 0 1px var(--pg-accent); background: var(--pg-selection);}
 .pg-resize {position: absolute; right: 0; top: 0; width: 7px; height: 100%; cursor: col-resize; touch-action: none;}
 .pg-resize:hover {background: var(--pg-accent); opacity: .4;}
 .pg-editor {width: 100%; position: relative; overflow: visible;}
@@ -36,6 +39,50 @@
 .pg-group-toggle {border: 0; background: transparent; text-align: left; color: inherit; font: inherit; cursor: pointer; width: 100%; height: 100%;}
 .pg-loading-cell {opacity: .55;}
 .pg-overlay {position: absolute; inset: 50% 12px auto; text-align: center; background: var(--pg-background);}
+.pg-theme-dark {
+  --pg-background: #18212d; --pg-header: #222f40; --pg-border: #40516a;
+  --pg-foreground: #edf2fa; --pg-accent: #8cb9ff; --pg-selection: #283f5b;
+  color-scheme: dark;
+}
+.pg-toolbar {gap: 8px 12px; overflow: visible; white-space: nowrap; flex-wrap: wrap; height: auto; min-height: 48px; padding-block: 8px;}
+.pg-toolbar > input {min-width: 80px; width: 180px; flex: 0 1 180px;}
+.pg-toolbar input, .pg-toolbar select, .pg-toolbar button, .pg-filter-cell input, .pg-filter-cell select,
+.pg-pagination select, .pg-editor select {
+  font: inherit; color: inherit; background: var(--pg-background); border: 1px solid var(--pg-border);
+  border-radius: 4px; padding: 5px 7px; min-width: 0;
+}
+.pg-column-options {white-space: normal; color: var(--pg-foreground);}
+.pg-column-options > button {display: block; width: 100%; margin-top: 6px;}
+.pg-select-all {position: absolute; left: 12px; top: 50%; transform: translateY(-50%); z-index: 1; accent-color: var(--pg-accent);}
+.sg-header button.pg-header-with-selection {padding-left: 36px;}
+.pg-filter-row {position: relative; overflow: hidden; background: var(--pg-header); border-bottom: 1px solid var(--pg-border);}
+.pg-filter-cell {padding: 5px 8px;}
+.pg-filter-cell input,.pg-filter-cell select {height: 30px; width: 100%;}
+.pg-pagination label {margin-right: auto; display: flex; align-items: center; gap: 8px;}
+.pg-fullscreen {position: fixed !important; inset: 0; z-index: 10000; width: 100vw !important; border-radius: 0 !important;}
+.pg-editor select {width: 100%;}
+.pg-detail-toggle {flex-shrink: 0; width: 24px; height: 24px; padding: 0; margin-right: 8px; border: 1px solid var(--pg-border); background: var(--pg-background); color: inherit; border-radius: 4px; cursor: pointer;}
+.pg-detail-row {background: var(--pg-header); border-bottom: 1px solid var(--pg-border);}
+.pg-detail-row [role=region] {padding: 16px;}
+.pg-editor input[type=checkbox] {width: 20px;}
+.sg-grid button:focus-visible,.sg-grid select:focus-visible,.sg-grid input:focus-visible {outline: 2px solid var(--pg-accent); outline-offset: -2px;}
+.pg-header-group {display: flex; align-items: center; overflow: hidden; border-right: 1px solid var(--pg-border);}
+.pg-header-group-label {padding: 0 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;}
+.pg-header-group button {overflow: hidden; text-overflow: ellipsis; white-space: nowrap;}
+.pg-pinned-rows {position: relative; overflow: hidden; overflow: clip; background: var(--pg-header); font-weight: 600;}
+.pg-pinned-top {border-bottom: 2px solid var(--pg-border);}
+.pg-pinned-bottom {border-top: 2px solid var(--pg-border);}
+.pg-pinned-row > .sg-cell {background: var(--pg-header) !important;}
+.pg-edit-status {position: absolute; top: 0; right: 4px; color: var(--pg-foreground); background: var(--pg-background); font-size: 11px; pointer-events: none;}
+@media(max-width: 640px) {
+  .pg-toolbar {gap: 6px; font-size: 12px;}
+  .pg-toolbar > span {max-width: 70px; overflow: hidden; text-overflow: ellipsis;}
+  .pg-toolbar > select {max-width: 85px;}
+  .pg-pagination {gap: 5px; font-size: 12px; padding-inline: 6px;}
+  .pg-pagination button {padding-inline: 5px;}
+  .pg-pagination label {font-size: 0;gap: 0;}
+  .pg-pagination select {font-size: 12px;}
+}
 @media (forced-colors: active) {
   .pg-cell-selected {outline: 1px solid Highlight;}
   .sg-grid {border-color: CanvasText;}

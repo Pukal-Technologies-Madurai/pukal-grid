@@ -14,7 +14,11 @@ npm run benchmark
 npm pack
 ```
 
-React 18 and 19 are declared peer versions; automated React integration checks currently run on React 19. The library ships native ESM, TypeScript declarations and a CSS entry. React is not bundled. Library source requires no build step. The project repository is https://github.com/Pukal-Technologies-Madurai/pukal-grid.
+The live documentation site is in [docs/](docs/). Run `npm ci`, `npm test`, and `npm run build` there to verify the examples and static site. The site links to this package locally and includes a feature inventory that makes partial and planned work visible. [ROADMAP.md](ROADMAP.md) records implementation priorities and release acceptance criteria.
+
+For the release procedure and npm account requirements, see [PUBLISHING.md](PUBLISHING.md).
+
+The packed artifact is tested with React 18.3.1 and 19.3.1, including server rendering and subpath imports. The library ships native ESM, TypeScript declarations and a CSS entry. React is not bundled. Library source requires no build step. The project repository is https://github.com/Pukal-Technologies-Madurai/pukal-grid.
 
 ## Use in React
 
@@ -60,17 +64,21 @@ Keep `rows`, columns, filter/sort objects, callbacks and grouping arrays stable 
 
 - Row virtualization with overscan, horizontal column culling, fixed row height and compressed physical scrolling for large logical datasets.
 - Controlled/uncontrolled multi-sort. Click cycles ascending/descending/none; Shift adds columns.
-- Predicate `filters`, quick text `query`, and a typed `filterExpression`.
-- Inline editors with `parse`, `validate`, Enter commit, Escape cancel and error callbacks.
-- Controlled row selection, `isRowSelectable`, rectangular cell selection, copy and atomic paste proposals.
+- Predicate `filters`, quick text `query`, typed `filterExpression`, and built-in text/number/date/select filter inputs.
+- Text/number/date/select/checkbox editors with `parse`, `validate`, Enter commit, Escape cancel and error callbacks; `useGridHistory` connects edits/pastes/transactions to undo and redo.
+- Controlled/uncontrolled single or multiple row selection, `isRowSelectable`, all/filtered/page select-all, rectangular cell selection, copy and atomic paste proposals.
 - Arrow, Home/End and Page Up/Down navigation; Space toggles an eligible row selection.
 - Widths, mouse/keyboard resizing, header drag reorder, hidden columns, pinning and a column toolbar.
 - Controlled `columnState`/`onColumnStateChange`; state items can include `{id,width,hidden,pinned,order}`. The toolbar includes keyboard-accessible move-left controls.
-- Pagination (`pagination`, `pageSize`, `page`, `onPageChange`). Pages are zero based.
+- Pagination (`pagination`, `pageSize`, `page`, `onPageChange`, `pageSizeOptions`, `onPageSizeChange`). Pages are zero based.
+- Fixed-height detail panels, row actions, row numbers and row/cell event hooks.
+- Light/dark themes, density presets, full-viewport mode, interface string overrides and toolbar renderers.
 - Loading, empty and error overlays; optional retry callback.
-- `apiRef` with scroll, column state, displayed count, CSV and copy methods.
+- `apiRef` with scroll, effective column state, bounded text autosizing, view-state save/restore, displayed count, CSV and copy methods.
 
 Grid height includes its toolbar/header/pagination. Fixed row height must be at least 20 CSS pixels. Pinning more columns than fit in the viewport can obscure unpinned columns; size your layout accordingly. Accessibility roles and keyboard behavior are tested, but comprehensive screen-reader/browser conformance remains a release gate.
+
+See [FEATURES.md](FEATURES.md) for API examples, exact feature boundaries and the release checklist. The [docs/](docs/) app provides live examples, feature coverage, navigation, and source tabs. Run `npm ci` and `npm run dev` in that directory.
 
 ## Typed filters
 
@@ -98,7 +106,7 @@ The headless `/models` module provides `compileFilter` and `filterRows`; text, n
 
 Groups expand on demand; use `expandedGroupIds` and `onExpandedGroupIdsChange` for controlled expansion. Group aggregation supports `sum`, `count`, `avg`, `min`, `max`, `first` and `last`. Grouping and aggregation are memoized independently of expansion. Tree data validates missing parents, duplicate IDs and cycles and preserves ancestors of matching filtered descendants. Group and pivot keys support scalar values and Dates, not arbitrary object identity.
 
-The `/models` entry also exports `groupRows`, `flattenGroups`, `pivotRows`, `buildTree`, `flattenTree`, `paginateRows`, column-state helpers and a bounded immutable-snapshot `createHistory`. Undo/redo is application-owned through that history helper; it is not an automatic editor transaction history.
+The `/models` entry also exports `groupRows`, `flattenGroups`, `pivotRows`, `buildTree`, `flattenTree`, `paginateRows`, column-state helpers and a bounded immutable-snapshot `createHistory`. The React `useGridHistory` hook provides rows and handlers that connect editing, paste and transactions to application-owned undo/redo.
 
 ## Remote data
 
@@ -172,18 +180,20 @@ The `/core` module includes CSV export with formula protection on by default. In
 
 The no-op client model preserves input identity. Filtering is linear in rows × active conditions, sorting is O(n log n), and flat transactions rebuild an O(n) map. Virtual row rendering scales with the visible window; column layout/culling scans column definitions. Grouping/pivoting, formulas and tree construction remain synchronous unless the application delegates suitable transforms. Oversized client processing can block the main thread.
 
-The test suite covers model correctness, remote request lifecycle, actual worker execution, numeric formulas, SVG geometry and React interactions. A Chromium REA scenario sorted one million synthetic rows and observed 18 exposed data rows with no captured page errors. This is a smoke observation, not an FPS/memory or AG Grid comparison benchmark. `RESEARCH.md` records evidence and limits.
+The test suite covers model correctness, remote request lifecycle, actual worker execution, numeric formulas, SVG geometry and React interactions. Browser scenarios cover controls, editing, details, column geometry, responsive layouts, automated accessibility and 100,000-row virtual rendering in Chromium, Firefox and WebKit. These are correctness/smoke checks, not comparative FPS or memory benchmarks. [RESEARCH.md](RESEARCH.md) records current evidence and limits.
 
 ## Publication
 
-Publication has not occurred. The last attempts found no npm login and GitHub write access denied for the provided organization repository. After access is resolved and the promised feature scope is approved for the release:
+This checkout remains an alpha. No publication was performed during this work. `prepublishOnly` runs the deliberately blocked release gate: a percentage alone does not establish stability. [feature-coverage.json](feature-coverage.json) records 45 of 64 provisional contracts implemented (70.3%); partial contracts receive zero credit. This is not a measured percentage of the entire AG Grid catalog. [release-readiness.json](release-readiness.json) records outstanding acceptance work.
 
 ```sh
 npm test
 npm run typecheck
+npx playwright install chromium firefox webkit
+npm run test:browser
+npm run test:compatibility
 npm pack --dry-run
-npm login
-npm publish --access public --tag alpha
+npm run release:check
 ```
 
-Review package metadata, MIT licensing and the remaining coverage gaps before publishing. Do not label this alpha as full AG Grid parity.
+For the three-browser suite in PowerShell, set `$env:GRID_BROWSER_MATRIX='1'` before `npm.cmd run test:browser`. On POSIX shells use `GRID_BROWSER_MATRIX=1 npm run test:browser`. The default uses installed Edge on Windows; set `PLAYWRIGHT_BROWSER=chromium` to use bundled Chromium. Review and resolve the recorded release gates before any publication.

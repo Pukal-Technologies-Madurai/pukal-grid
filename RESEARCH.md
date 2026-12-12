@@ -1,56 +1,62 @@
-# Pukal Grid coverage and evidence
+# Validation and release scope
 
-## Scope and target
+This checkout remains an unpublished alpha. The provisional [feature inventory](feature-coverage.json) records 45 of 64 contracts implemented (70.3%), six partial and 13 missing. Partial contracts receive zero credit. This is a product checklist, not exhaustive AG Grid parity, an API compatibility score or a performance comparison. See [FEATURES.md](FEATURES.md) for exact API boundaries.
 
-The user requested an independently publishable React grid with the full AG Grid feature scope, large-data handling and visualization, then requested the repository be moved to `~/Documents/code/pukal-grid`. The repository was moved with its Git history. This release makes substantial progress but **does not complete that full scope**.
+## References
 
-No AG Grid implementation code or assets were copied. The source uses an independent API. Observable structures and public documentation informed the feature inventory; original implementation choices are not claims about AG Grid internals.
+Public documentation consulted: [AG Grid](https://www.ag-grid.com/), [multi-row selection](https://www.ag-grid.com/react-data-grid/row-selection-multi-row/), [grid state](https://www.ag-grid.com/react-data-grid/grid-state/), [Material React Table](https://www.material-react-table.com/), [column filters](https://www.material-react-table.com/docs/guides/column-filtering), [detail panels](https://www.material-react-table.com/docs/guides/detail-panel), and [its repository](https://github.com/KevinVandy/material-react-table). These informed product behavior and documentation structure; no reference implementation code or assets were copied.
 
-## REA observations
+## Reproduce validation
 
-- Homepage, https://www.ag-grid.com/: `ev_06249ed5e5ef499fa25d1b0f247d7d329a4ff7c3cd53f279080f3f191d011020`. Observed grid roles, financial cells, sparklines, theme/charting controls. Does not establish internal algorithms or performance claims.
-- Row-model documentation, https://www.ag-grid.com/react-data-grid/row-models/: `ev_7ee248eab380d59266115c0dbe8a1f7bd07fc03507504c774aef01ecebf98e27`. Described client, infinite, server and viewport models and a broad feature comparison. Documentation is not runtime verification.
-- Initial original grid smoke check: `ev_6faac34029360c3cb034c57ce0a26d8b75c3065a64350c94f57f9abcdcdccea1`. One million input rows; 18 initial accessible data rows; no captured page errors.
-- Expanded original grid: `ev_3c51541c44dbdaeae532adc7e7e16e4d87e7a599e04beed67299588d05cc171e`. REA navigated a loopback fixture, waited, clicked the value sort header and captured sorted rows beginning with id 999999/value 1. Eighteen data rows were exposed and no page errors were captured.
+Run library commands in this directory and documentation commands in `docs/`.
 
-Captures used owned temporary Chromium processes, cleaned up afterward. Observation windows are bounded, source artifact identity was unavailable, and no source/internal algorithm attribution is established. These captures do not establish complete reverse engineering, smooth scrolling, accessibility conformance or comparative speed.
-
-## Coverage inventory, version 0.2.0-alpha.1
-
-| Area | Implemented and checked | Still open for broader parity |
+| Check | Command | Scope |
 | --- | --- | --- |
-| Packaging | ESM, React peer, declaration/CSS exports; npm tarball | publish permissions, React 18/version matrix, provenance/signing |
-| Rows/rendering | fixed-height virtualization, compressed scroll extent, horizontal culling | variable heights, pinned/full-width rows, row/column spans, scroll-device stress |
-| Columns | widths, hide/pin, pointer/keyboard resize, drag reorder, toolbar state | autosizing, column groups, rich menus, responsive pin overflow |
-| Sort/filter | stable multi-sort, query, callbacks, typed text/number/date/set compound filters | floating/filter-builder UI, server contracts, comprehensive locale semantics |
-| Selection | controlled rows, eligibility, rectangular cell range | multiple disjoint ranges, server-wide select-all, fill handle, chart range editor |
-| Editing | inline parse/validation, commit/cancel, error handling, paste batch | custom editor lifecycle, full-row/batch editing, automatic undo/redo integration |
-| Transactions | pure add/update/remove with ID checks | persistent indexed store, high-frequency async batching and delta indexes |
-| History/state | bounded headless undo/redo, column state callbacks/helpers | complete grid state serialization/migration and editor history wiring |
-| Group/aggregate | nested groups, scalar/Date keys, seven aggregate operations, expand/collapse UI | custom aggregation strategies, aggregate filters, grouping panels and totals layouts |
-| Pivot | headless multi-operation pivot and PivotGrid adapter | interactive pivot panel, custom pivot comparators, server protocol and expansion/state options |
-| Tree | validated parents/cycles/IDs, iterative deep trees, expansion, ancestor-preserving filtering | async tree loaders, unbalanced server trees, rich hierarchy controls |
-| Formulas | safe numeric grammar, functions, dependency ordering, error identities | broader formula functions/types, formula editor and spreadsheet compatibility |
-| Pagination | controlled/uncontrolled client pages | integrated remote page controls and unknown-count UX |
-| Remote data | flat bounded LRU blocks, concurrency/queue cap, dedupe, retry, stale rejection, unknown extent, disposed safety | grouped server model, server pivots, push viewport model and backend adapters |
-| Workers | lazy module worker, bounded queue, errors, timeout and cancellation; actual off-thread tests | persistent data/index transfer, parallel transforms, formulas/group/pivot worker requests |
-| Charts | sparkline; line/bar/scatter/pie primitives; category aggregation; finite geometry | integrated editor, multiple series, axes/legends/zoom, complete AG Charts catalog |
-| Export/clipboard | quoted/formula-protected CSV; plain TSV copy/paste proposals | Excel/PDF, styled exports, rich spreadsheet clipboard, imports |
-| Master/detail | not implemented | detail row model, nested grids and lifecycle |
-| Accessibility | semantic roles/counts, native buttons, roving focus/navigation, error announcements | assistive technology audit, virtual focus corner cases, full standards verification |
-| Layout/themes | CSS variables, fixed viewport, forced-colors focus treatment | theme tooling, RTL, localization, print layout and advanced density options |
-| Application integration | usage and external-consumer patterns | actual consuming application regression fixtures; no application supplied |
+| Library tests | `npm test` | Models, React interactions, remote lifecycle, actual workers, formulas, charts and regressions |
+| Types | `npm run typecheck` | Strict declarations and basic/remote/advanced TSX consumers |
+| Browsers | `npm run test:browser` with `GRID_BROWSER_MATRIX=1` | Chromium, Firefox, WebKit; edits, controls, geometry, details, mobile, accessibility and 100k rows |
+| Fresh consumers | `npm run test:compatibility` | Packed artifact with React 18.3.1 and 19.3.1, full tests, SSR and module imports |
+| Engine observations | `npm run benchmark` | Synthetic CPU timings, not rendering/memory budgets |
+| Package contents | `npm pack --dry-run` | Source, declarations, CSS and test evidence |
+| Documentation | `npm test`, `npm run build`, `npm run test:e2e` | Real package integrations, strict types, production build and browser workflows |
+| Readiness | `npm run release:check` | Expected failure until recorded release blockers are resolved |
 
-## Correctness and performance observations
+Local checks run on Windows with Node 24. The GitHub Actions Node/platform matrix is configured, not verified by a local run. The browser fixture uses actual package source/CSS. Fresh-consumer results are generated in ignored `.release-smoke/compatibility.json` and consumer logs. Playwright screenshots, traces and rendering observations go to ignored `test-results/`.
 
-The automated suite includes engine tests, React DOM interactions, real worker-thread execution, deep tree construction, formula injection/cycle checks, remote reset/abort/cache/disposal races and finite chart geometry. Check the latest `npm test` output for the definitive count. Tests exercise feature contracts, not AG Grid API equivalence.
+On 2026-12-12, the library passed 78 tests and strict typechecking; fresh React 18.3.1 and 19.3.1 consumers each passed all 78 tests plus SSR/module-import checks. The expanded Chromium/Firefox/WebKit suite passed 21 scenarios. The documentation app passed 22 integration tests, 19 browser scenarios and its production build. A subsequent mobile pagination correction is covered by a focused browser bounds check. Package dry-run contained 47 entries (about 76 KB compressed). The release check passed tests/types and then correctly exited nonzero for the recorded blockers.
 
-An earlier single-run Node 26 benchmark over one million synthetic rows measured approximately 318 ms sorting, 13 ms filtering and 19 ms aggregation including value extraction. A 100k-row model observation measured grouping around 42 ms and pivoting around 48 ms; these are informational local samples, not statistical budgets.
+After moving the site into `docs/` and adding three examples, its 22 integration tests, 25 Edge browser scenarios, strict typecheck, and production build passed. The package's seven default browser scenarios passed, and the packed React 18.3.1 and 19.3.1 consumers each passed 78 tests and SSR/subpath checks. `npm run release:check` ran library and docs checks, then correctly failed on the recorded publication blockers. After adding release guides, the package tarball dry-run contains 49 files at about 79 KB compressed. npm authentication is absent on this machine; no publish was attempted.
 
-A 20k-row worker observation measured ~5.27 ms direct sorting, ~32.74 ms cold worker roundtrip and ~18.82 ms warm roundtrip. It demonstrates the current structured-clone overhead and UI-isolation tradeoff; worker processing is not claimed to be faster overall. A process-RSS delta in that observation included retained main-thread copies and worker overhead and is not an isolated memory measurement.
+The full package browser matrix subsequently passed all 21 Chromium, Firefox, and WebKit scenarios on the same source. The docs site's examples are loaded in separate chunks; the main JavaScript chunk was approximately 484 KB before compression (153 KB gzip) in this build. Further bundle work should separate source-code views and reference pages from the initial route.
 
-Required next validation includes representative browser memory/frame profiles, p95/p99 updates, large column counts, repeated remote navigation, clone cost, real-cell renderer workloads, React/browser compatibility, screen readers and an equivalent AG Grid comparison harness before comparative claims.
+After adding column groups, pinned rows and asynchronous validation on 2026-12-12, 93 library tests, strict typechecking, 27 Chromium/Firefox/WebKit scenarios, 22 docs integration tests, 28 docs browser scenarios and the docs production build passed. Fresh React 18.3.1 and 19.3.1 consumers each passed all 93 tests. The release check still exits nonzero for the recorded blockers.
 
-## Release status
+The docs lockfile was also checked with a fresh `npm ci`, followed by a passing strict typecheck. Hosted GitHub Actions results are still unverified; the configured workflow now includes all three package browser engines and a separate docs job.
 
-The canonical repository path is `/Users/balagopinaath/Documents/code/pukal-grid`. The workspace output folder is a deliverable snapshot. GitHub upload previously failed with 403 for `balagopinaath`, and npm reported ENEEDAUTH. These access conditions do not imply a code/test failure, and publication has not occurred. Full feature parity remains incomplete as shown above.
+A local million-row engine observation measured approximately 3,933 ms to sort and 110 ms to filter while other validation was running. These single-run timings are environment-dependent, not release budgets or competitor comparisons; large synchronous client operations can still block the UI. Use remote data or appropriate worker processing for workloads that exceed the application's latency budget.
+
+A second single-run observation on Node 24.24.0 measured about 2,336 ms for a million-row sort, 83 ms for filtering, 58 ms for aggregation, and 0.2 ms for the virtual window calculation. This still does not measure browser frame time or memory and cannot be used as a release budget.
+
+The 100,000-row scenario checks deep scrolling, sorting, fewer than 40 mounted rows and no captured page errors. Axe scans reject serious/critical violations in built-in controls, open column menus, dark mode and expanded details. These checks do not establish frame-time budgets, memory limits, touch-device behavior, full WCAG conformance or manual screen-reader acceptance.
+
+## Corrections made
+
+- Nested field/Date handling and prepared sort-column lookup.
+- Effective column-state defaults, validated restores and consistent pin ordering/geometry.
+- Eligibility-aware selection, mixed select-all state and memoized candidate scans.
+- Shared typed parsing for editors/paste and immutable undo/redo transactions.
+- Nested-control keyboard handling and virtual detail offsets without consuming page slots.
+- Measured wrapping toolbars, density/fullscreen layout and dark-mode demo styling.
+- Semantic grid hierarchy: toolbar and pagination outside the grid, with header/filter/data rows inside. This resolves a critical ARIA violation observed in all three browser engines.
+
+## REA and historical evidence
+
+REA 7.1.0 completes an MCP handshake and is registered for Claude Code in `.mcp.json` in the parent folder, limited to its browser, application and session tools. Its native-binary providers (Ghidra, IDA, JADX) are not configured and are not needed for a web component.
+
+On 2026-12-12 REA inspected the local layout fixture (column groups, pinned rows and column filters) through a loopback browser. It found that column headers were announced with their pixel width, such as "Q1 200", because the resize separator's value entered the header's accessible name. The header now has an explicit label, covered by a browser test. Axe had not reported this. Other built-in controls have not had a REA review.
+
+Behavior for pinned rows and column groups was taken from AG Grid's published documentation: [row pinning](https://www.ag-grid.com/react-data-grid/row-pinning/) and [column groups](https://www.ag-grid.com/react-data-grid/column-groups/). AG Grid's `robots.txt` disallows automated access to `/examples/`. Two of those pages were opened directly before this was noticed; the captures were deleted and not used. Use the documentation pages, not the example pages, for automated research. No AG Grid code was copied.
+
+Previous versions of this file contained REA capture identifiers from another environment. Those artifacts were unavailable for this checkout and are not used as current evidence; they remain recoverable in Git history. Historical repository-location and publication-access claims have not been treated as current facts.
+
+Publication remains blocked by [release-readiness.json](release-readiness.json): REA review, manual accessibility acceptance, representative performance budgets and maintainer acceptance of the feature scope remain outstanding. A checklist percentage alone is insufficient for a stability claim.

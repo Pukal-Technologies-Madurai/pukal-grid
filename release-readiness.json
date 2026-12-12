@@ -1,0 +1,10 @@
+{
+  "minimumCoverage": 0.6,
+  "releaseApproved": false,
+  "blockers": [
+    "REA has inspected one local grid scenario; a complete REA review of every built-in control has not been done.",
+    "Manual keyboard and screen-reader acceptance review has not been completed.",
+    "Representative rendering, memory and high-frequency update performance budgets have not been agreed and verified.",
+    "The provisional feature inventory and documented exclusions need maintainer acceptance before a public stability claim."
+  ]
+}

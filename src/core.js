@@ -4,22 +4,32 @@ export function windowRange(count, offset, viewport, size, overscan = 4) {
   const start = Math.max(0, Math.min(count, Math.floor(Math.max(0, offset) / size) - Math.floor(overscan)));
   return {start, end: Math.max(start, Math.min(count, Math.ceil((Math.max(0, offset) + viewport) / size) + Math.floor(overscan)))};
 }
-export function valueOf(row, column) { return column.valueGetter ? column.valueGetter(row) : row[column.field ?? column.id]; }
+export function valueOf(row, column) {
+  if (column.valueGetter) return column.valueGetter(row);
+  const field = column.field ?? column.id;
+  if (typeof field !== 'string' || !field.includes('.')) return row[field];
+  // A literal dotted key wins; otherwise resolve a nested accessor without eval.
+  if (Object.prototype.hasOwnProperty.call(row, field)) return row[field];
+  return String(field).split('.').reduce((value, key) => value == null ? undefined : value[key], row);
+}
 /** Pure, stable multi-sort. Filters and comparators are application supplied. */
 export function buildRowModel(rows, columns, {sort = [], filters = {}, query = ''} = {}) {
   const byId = new Map(columns.map(c => [c.id, c]));
   const predicates = Object.entries(filters).filter(([id, fn]) => byId.has(id) && typeof fn === 'function');
   const q = query.trim().toLocaleLowerCase();
   let result = !q && !predicates.length ? rows : rows.filter(row => predicates.every(([id, fn]) => fn(valueOf(row, byId.get(id)), row)) && (!q || columns.some(c => String(valueOf(row, c) ?? '').toLocaleLowerCase().includes(q))));
-  const rules = sort.filter(s => byId.has(s.id));
+  const rules = sort.filter(s => byId.has(s.id)).map(rule => ({...rule, column: byId.get(rule.id)}));
   if (rules.length) result = [...result].sort((a, b) => {
     for (const rule of rules) {
-      const column = byId.get(rule.id), x = valueOf(a, column), y = valueOf(b, column);
+      const column = rule.column, x = valueOf(a, column), y = valueOf(b, column);
       // Missing values remain last in both sort directions.
       const missingX = x == null || (typeof x === 'number' && Number.isNaN(x));
       const missingY = y == null || (typeof y === 'number' && Number.isNaN(y));
       if (missingX || missingY) { if (missingX && missingY) continue; return missingX ? 1 : -1; }
-      const n = column.compare ? column.compare(x, y) : typeof x === 'number' && typeof y === 'number' ? (Number.isNaN(x) ? (Number.isNaN(y) ? 0 : 1) : Number.isNaN(y) ? -1 : x - y) : String(x).localeCompare(String(y));
+      const n = column.compare ? column.compare(x, y)
+        : x instanceof Date && y instanceof Date ? x.getTime() - y.getTime()
+        : typeof x === 'number' && typeof y === 'number' ? x - y
+        : String(x).localeCompare(String(y));
       if (n) return rule.direction === 'desc' ? -n : n;
     }
     return 0;
