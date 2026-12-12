@@ -10,7 +10,7 @@ import FeatureCoverage from './pages/FeatureCoverage';
 import { examples } from './examples/registry';
 import { packageVersion, releaseLabel } from './version';
 
-const repo = 'https://github.com/Pukal-Technologies-Madurai/pukal-grid';
+const repo = 'https://github.com/Pukal-Technologies-Madurai/react-tablio';
 const pages = [
   { to: '/', title: 'Overview', group: 'Getting started', icon: BookOpen },
   { to: '/getting-started', title: 'Installation & usage', group: 'Getting started', icon: Terminal },

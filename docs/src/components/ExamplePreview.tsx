@@ -28,6 +28,6 @@ export default function ExamplePreview({ example }: { example: Example }) {
       <CodeBlock key={files[fileIndex].name} code={files[fileIndex].code} title={files[fileIndex].name} />
       <p className="source-note">This is the running example’s source. Copy the example and its shared files into the same folder. Demo styles are in <code>src/styles.css</code>.</p>
     </div>}
-    <div className="example-footnote"><span className="live-dot" />Interactive example<span className="push-right">react-tablio · v{packageVersion}</span></div>
+    <div className="example-footnote"><span className="live-dot" />Interactive example<span className="push-right">@tablio/react · v{packageVersion}</span></div>
   </section>;
 }

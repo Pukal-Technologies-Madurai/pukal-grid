@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { DataGrid, useGridHistory, type GridColumn } from 'react-tablio';
-import 'react-tablio/style.css';
+import { DataGrid, useGridHistory, type GridColumn } from '@tablio/react';
+import '@tablio/react/style.css';
 
 type Project = { id: number; code: string; owner: string };
 const initialProjects: Project[] = [

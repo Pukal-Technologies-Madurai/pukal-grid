@@ -28,12 +28,12 @@ for (const version of ['18.3.1', '19.3.1']) {
   run(npm, ['install', '--ignore-scripts', '--no-audit', '--no-fund', '--no-package-lock', `react@${version}`, `react-dom@${version}`, 'jsdom@26.1.0', 'fast-check@4', tarball], cwd);
   // Node's test discovery excludes node_modules. Copy the exact unpacked artifact
   // (not the working tree) into a fixture where the installed React is resolved.
-  await cp(path.join(cwd, 'node_modules/react-tablio'), path.join(cwd, 'artifact'), {recursive: true});
+  await cp(path.join(cwd, 'node_modules/@tablio/react'), path.join(cwd, 'artifact'), {recursive: true});
   const tests = (await readdir(path.join(cwd, 'artifact/test'))).filter(file => file.endsWith('.test.js') || file === 'react.integration.mjs').map(file => path.join(cwd, 'artifact/test', file));
   const output = run(process.execPath, ['--test', ...tests], cwd, true);
   const testCount = output.match(/(?:#|ℹ) tests (\d+)/)?.[1] ?? 'unknown';
   await writeFile(path.join(cwd, 'test-output.txt'), output);
-  const smoke = `import React from 'react'; import {renderToString} from 'react-dom/server'; import {DataGrid} from 'react-tablio'; import {Sparkline} from 'react-tablio/charts'; import 'react-tablio/core'; import 'react-tablio/models'; import 'react-tablio/datasource'; import 'react-tablio/worker'; import 'react-tablio/formulas';
+  const smoke = `import React from 'react'; import {renderToString} from 'react-dom/server'; import {DataGrid} from '@tablio/react'; import {Sparkline} from '@tablio/react/charts'; import '@tablio/react/core'; import '@tablio/react/models'; import '@tablio/react/datasource'; import '@tablio/react/worker'; import '@tablio/react/formulas';
     const html = renderToString(React.createElement(DataGrid, {rows:[{id:1,name:'SSR'}],columns:[{id:'name'}],getRowId:r=>r.id}));
     if (!html.includes('SSR')) throw new Error('SSR failed');
     if (!renderToString(React.createElement(Sparkline,{values:[1,2,3]})).includes('svg')) throw new Error('Chart export failed');

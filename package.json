@@ -1,5 +1,5 @@
 {
-  "name": "react-tablio",
+  "name": "@tablio/react",
   "version": "0.2.0-beta.1",
   "description": "Independent virtualized React data grid with a headless data engine",
   "keywords": [
@@ -87,11 +87,11 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Pukal-Technologies-Madurai/pukal-grid.git"
+    "url": "git+https://github.com/Pukal-Technologies-Madurai/react-tablio.git"
   },
-  "homepage": "https://github.com/Pukal-Technologies-Madurai/pukal-grid#readme",
+  "homepage": "https://github.com/Pukal-Technologies-Madurai/react-tablio#readme",
   "bugs": {
-    "url": "https://github.com/Pukal-Technologies-Madurai/pukal-grid/issues"
+    "url": "https://github.com/Pukal-Technologies-Madurai/react-tablio/issues"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",

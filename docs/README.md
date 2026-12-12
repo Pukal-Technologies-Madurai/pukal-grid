@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-Open the URL printed by Vite, normally `http://127.0.0.1:5173`. The local package is declared as `"react-tablio": "file:.."`. Vite deduplicates React so the site and package share one runtime.
+Open the URL printed by Vite, normally `http://127.0.0.1:5173`. The local package is declared as `"@tablio/react": "file:.."`. Vite deduplicates React so the site and package share one runtime.
 
 ```sh
 npm test

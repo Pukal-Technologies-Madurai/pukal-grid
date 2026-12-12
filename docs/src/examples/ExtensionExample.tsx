@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { DataGrid, type CellRange, type GridColumn } from 'react-tablio';
-import 'react-tablio/style.css';
+import { DataGrid, type CellRange, type GridColumn } from '@tablio/react';
+import '@tablio/react/style.css';
 
 type Order = {id: number; customer: {name: string}; units: number; unitPrice: number};
 const orders: Order[] = [

@@ -1,6 +1,6 @@
-import { DataGrid, type GridColumn } from 'react-tablio';
-import { Sparkline } from 'react-tablio/charts';
-import 'react-tablio/style.css';
+import { DataGrid, type GridColumn } from '@tablio/react';
+import { Sparkline } from '@tablio/react/charts';
+import '@tablio/react/style.css';
 import { employees, getRowId, type Employee } from './data';
 import { columns } from './columns';
 

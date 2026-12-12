@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { DataGrid, type CellEdit, type GridColumn } from 'react-tablio';
-import 'react-tablio/style.css';
+import { DataGrid, type CellEdit, type GridColumn } from '@tablio/react';
+import '@tablio/react/style.css';
 import { employees, getRowId, type Employee } from './data';
 import { columns } from './columns';
 

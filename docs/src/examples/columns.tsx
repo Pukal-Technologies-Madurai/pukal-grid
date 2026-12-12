@@ -1,4 +1,4 @@
-import type { GridColumn } from 'react-tablio';
+import type { GridColumn } from '@tablio/react';
 import { money, type Employee } from './data';
 
 export const columns: GridColumn<Employee>[] = [

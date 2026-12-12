@@ -1,5 +1,5 @@
-import { DataGrid } from 'react-tablio';
-import 'react-tablio/style.css';
+import { DataGrid } from '@tablio/react';
+import '@tablio/react/style.css';
 import { employees, getRowId } from './data';
 import { columns } from './columns';
 

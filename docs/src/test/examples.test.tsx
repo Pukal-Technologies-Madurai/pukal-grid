@@ -12,7 +12,7 @@ import RemoteExample from '../examples/RemoteExample';
 import ExamplePreview from '../components/ExamplePreview';
 import { examples } from '../examples/registry';
 
-describe('real local react-tablio integration', () => {
+describe('real local @tablio/react integration', () => {
   it('renders, sorts, and paginates the employee directory', async () => {
     const user = userEvent.setup();
     render(<BasicExample />);

@@ -1,7 +1,7 @@
 import {useEffect, useState} from 'react';
-import {RemoteDataGrid, type Sort} from 'react-tablio';
-import {createBlockDatasource, type BlockDatasource} from 'react-tablio/datasource';
-import 'react-tablio/style.css';
+import {RemoteDataGrid, type Sort} from '@tablio/react';
+import {createBlockDatasource, type BlockDatasource} from '@tablio/react/datasource';
+import '@tablio/react/style.css';
 
 type RecordRow = {id: number; name: string; amount: number};
 type Query = {sort: Sort[]};

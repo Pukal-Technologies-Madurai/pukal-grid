@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import { RemoteDataGrid, buildRowModel, type Sort } from 'react-tablio';
-import { createBlockDatasource, type BlockDatasource } from 'react-tablio/datasource';
-import 'react-tablio/style.css';
+import { RemoteDataGrid, buildRowModel, type Sort } from '@tablio/react';
+import { createBlockDatasource, type BlockDatasource } from '@tablio/react/datasource';
+import '@tablio/react/style.css';
 import { makeEmployees, getRowId, type Employee } from './data';
 import { columns } from './columns';
 

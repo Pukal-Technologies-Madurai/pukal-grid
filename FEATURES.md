@@ -26,7 +26,7 @@ Density presets are compact (28px), comfortable (36px) and spacious (48px). An e
 ## Editing and history
 
 ```tsx
-import {DataGrid, useGridHistory} from 'react-tablio';
+import {DataGrid, useGridHistory} from '@tablio/react';
 
 const columns = [
   {id: 'name', editable: true},

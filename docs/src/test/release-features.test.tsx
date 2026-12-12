@@ -1,7 +1,7 @@
 import { act, fireEvent, render, renderHook, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import { DataGrid, buildRowModel, toCsv, useGridHistory, type GridApi, type GridColumn } from 'react-tablio';
+import { DataGrid, buildRowModel, toCsv, useGridHistory, type GridApi, type GridColumn } from '@tablio/react';
 
 type RecordRow = { id: number; name: string; team: string; amount: number; approved?: boolean };
 const rows: RecordRow[] = [

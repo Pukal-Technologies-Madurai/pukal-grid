@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
-import { DataGrid, type FilterExpression } from 'react-tablio';
-import 'react-tablio/style.css';
+import { DataGrid, type FilterExpression } from '@tablio/react';
+import '@tablio/react/style.css';
 import { departments, employees, getRowId } from './data';
 import { columns } from './columns';
 

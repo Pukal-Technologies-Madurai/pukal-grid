@@ -27,21 +27,21 @@ The live documentation site is in [docs/](docs/). Run `npm ci`, `npm test`, and 
 
 For the release procedure and npm account requirements, see [PUBLISHING.md](PUBLISHING.md).
 
-The packed artifact is tested with React 18.3.1 and 19.3.1, including server rendering and subpath imports. The library ships native ESM, TypeScript declarations and a CSS entry. React is not bundled. Library source requires no build step. The project repository is https://github.com/Pukal-Technologies-Madurai/pukal-grid.
+The packed artifact is tested with React 18.3.1 and 19.3.1, including server rendering and subpath imports. The library ships native ESM, TypeScript declarations and a CSS entry. React is not bundled. Library source requires no build step. The project repository is https://github.com/Pukal-Technologies-Madurai/react-tablio.
 
 ## Use in React
 
 ```sh
-npm install react-tablio@beta
+npm install @tablio/react@beta
 ```
 
 You need React 18 or 19. TypeScript types are included.
 
 ```tsx
 import {useState} from 'react';
-import {DataGrid, type GridColumn} from 'react-tablio';
-import {Sparkline} from 'react-tablio/charts';
-import 'react-tablio/style.css';
+import {DataGrid, type GridColumn} from '@tablio/react';
+import {Sparkline} from '@tablio/react/charts';
+import '@tablio/react/style.css';
 
 type Trade = {id: number; symbol: string; price: number; history: number[]};
 const columns: GridColumn<Trade>[] = [
@@ -125,8 +125,8 @@ The `/models` entry also exports `groupRows`, `flattenGroups`, `pivotRows`, `bui
 
 ```tsx
 import {useMemo} from 'react';
-import {RemoteDataGrid} from 'react-tablio';
-import {createBlockDatasource} from 'react-tablio/datasource';
+import {RemoteDataGrid} from '@tablio/react';
+import {createBlockDatasource} from '@tablio/react/datasource';
 
 const datasource = createBlockDatasource({
   blockSize: 200, maxBlocks: 30, maxConcurrent: 4, maxPending: 64,
@@ -155,7 +155,7 @@ Remote sorting/filtering must be implemented by your server. Use controlled sort
 ## Workers
 
 ```js
-import {createGridWorker} from 'react-tablio/worker';
+import {createGridWorker} from '@tablio/react/worker';
 const processor = createGridWorker({maxPending: 8});
 const controller = new AbortController();
 const result = await processor.run({
@@ -172,7 +172,7 @@ Workers currently copy full inputs/results and may take longer overall than dire
 ## Calculated columns
 
 ```js
-import {createFormulaEvaluator} from 'react-tablio/formulas';
+import {createFormulaEvaluator} from '@tablio/react/formulas';
 const evaluator = createFormulaEvaluator(columns, {formulas: {
   subtotal: '[price] * [quantity]',
   total: 'ROUND([subtotal] * 1.18, 2)',
@@ -185,7 +185,7 @@ The numeric language supports literals/scientific notation, references, arithmet
 
 ## Visualization and export
 
-`react-tablio/charts` exports bounded sparklines, single-series line/bar/scatter/pie `Chart` primitives and `aggregateChartData`. Charts support native SVG titles, labels and optional keyboard-accessible datum callbacks. Sampling preserves gaps/extrema, but it still scans and allocates from its input. Pie charts reject negative values and category counts above their bound rather than silently altering proportions.
+`@tablio/react/charts` exports bounded sparklines, single-series line/bar/scatter/pie `Chart` primitives and `aggregateChartData`. Charts support native SVG titles, labels and optional keyboard-accessible datum callbacks. Sampling preserves gaps/extrema, but it still scans and allocates from its input. Pie charts reject negative values and category counts above their bound rather than silently altering proportions.
 
 The `/core` module includes CSV export with formula protection on by default. Integrated chart authoring, zoom, legends, multiple series, Excel/PDF export and rich clipboard formats are not included.
 

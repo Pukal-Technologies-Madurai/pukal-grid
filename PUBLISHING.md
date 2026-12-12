@@ -6,7 +6,7 @@
 
 1. Complete the acceptance work in [ROADMAP.md](ROADMAP.md) and update the feature inventory, docs examples, and changelog to match the shipped code. Record evidence in [RESEARCH.md](RESEARCH.md).
 2. Run `npm ci` in the package and `npm ci` in `docs/` from a clean checkout. Run `npm run release:check`, `GRID_BROWSER_MATRIX=1 npm run test:browser`, `npm run test:compatibility`, and `npm run test:e2e` from `docs/`. On PowerShell set `$env:GRID_BROWSER_MATRIX = '1'` before the browser command.
-3. Inspect `npm pack --dry-run --json` and install the tarball in a fresh React consumer. Confirm imports from `react-tablio`, its subpaths, and `react-tablio/style.css`.
+3. Inspect `npm pack --dry-run --json` and install the tarball in a fresh React consumer. Confirm imports from `@tablio/react`, its subpaths, and `@tablio/react/style.css`.
 4. After maintainer acceptance, update `release-readiness.json`, choose the intended semver version with `npm version`, and rerun all checks against that exact version. Tag and push only after review.
 
 ## Publish

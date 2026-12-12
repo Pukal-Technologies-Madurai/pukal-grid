@@ -102,7 +102,7 @@ export const examples: Example[] = [
     tags: ['Chart', 'Aggregation', 'Keyboard interaction'], component: ChartsExample, source: chartsSource, file: 'ChartsExample.tsx',
     instructions: ['Switch between bar, line, and pie charts.', 'Click a chart mark or focus it and press Enter to filter the grid by department.', 'Clear the selection to restore all rows. The chart is an opt-in entry point, so applications without charts need not import it.'],
     props: [
-      {name: 'aggregateChartData', type: 'react-tablio/charts', description: 'Group numeric values by category before rendering a chart.'},
+      {name: 'aggregateChartData', type: '@tablio/react/charts', description: 'Group numeric values by category before rendering a chart.'},
       {name: 'Chart', type: 'bar | line | scatter | pie', description: 'Accessible single-series SVG chart with optional datum callbacks.'},
       {name: 'onDatumClick', type: '(datum, index) => void', description: 'Connect chart interactions to application state.'},
     ],
@@ -113,7 +113,7 @@ export const examples: Example[] = [
     tags: ['Web Worker', 'Cancellation', 'Virtualization'], component: WorkerExample, source: workerSource, file: 'WorkerExample.tsx',
     instructions: ['Search for a record ID or name while the worker sorts by score.', 'Change sort direction; the previous operation is aborted when a new one starts.', 'The worker copies input and output rows, so benchmark that transfer cost for your data before enabling it in production.'],
     props: [
-      {name: 'createGridWorker', type: 'react-tablio/worker', description: 'Creates a lazy module worker with bounded jobs and cancellation.'},
+      {name: 'createGridWorker', type: '@tablio/react/worker', description: 'Creates a lazy module worker with bounded jobs and cancellation.'},
       {name: 'worker.run', type: 'Promise<T[]>', description: 'Sort and filter cloneable rows; pass an AbortSignal to cancel stale requests.'},
       {name: 'worker.dispose', type: '() => void', description: 'Terminate the worker and release pending jobs on unmount.'},
     ],
@@ -126,14 +126,14 @@ export const examples: Example[] = [
     props: [
       {name: 'treeParentId / expandedGroupIds', type: 'callbacks / Set | "all"', description: 'Build and control a client tree hierarchy.'},
       {name: 'PivotGrid', type: 'rowGroupBy / pivotBy / values', description: 'Render a client pivot result with aggregations.'},
-      {name: 'createFormulaEvaluator', type: 'react-tablio/formulas', description: 'Compile safe numeric formulas with references and bounded functions.'},
+      {name: 'createFormulaEvaluator', type: '@tablio/react/formulas', description: 'Compile safe numeric formulas with references and bounded functions.'},
     ],
   },
   {
     id: 'controls', title: 'Built-in controls', shortTitle: 'Built-in controls', category: 'Essentials',
     description: 'Use the package toolbar and filters directly: global search, column inputs, select-all, page size, density, theme, and full-viewport display.',
     tags: ['Package controls', 'Filters', 'Themes'], component: ControlsExample, source: controlsSource, file: 'ControlsExample.tsx',
-    instructions: ['Search and combine column filters. Select-all applies to eligible filtered rows.', 'Change the density and page size. Column filters stay aligned while scrolling horizontally.', 'Toggle the theme or enter full screen. Press Escape to return. All these controls are implemented in react-tablio.'],
+    instructions: ['Search and combine column filters. Select-all applies to eligible filtered rows.', 'Change the density and page size. Column filters stay aligned while scrolling horizontally.', 'Toggle the theme or enter full screen. Press Escape to return. All these controls are implemented in @tablio/react.'],
     props: [
       {name: 'showQuickFilter / showColumnFilters', type: 'boolean', description: 'Enable global and column filter inputs.'},
       {name: 'enableRowSelection / selectAllMode', type: 'boolean / all | filtered | page', description: 'Built-in selection with explicit select-all scope.'},
@@ -244,11 +244,11 @@ export const examples: Example[] = [
     id: 'custom-cells', title: 'Custom cells & sparklines', shortTitle: 'Custom cells', category: 'Interaction',
     description: 'Make the data easier to read with your own React cell renderers. Combine employee avatars, status badges, progress indicators, and SVG sparklines.',
     tags: ['Cell renderers', 'Sparklines', 'Formatting'], component: CustomCellsExample, source: customSource, file: 'CustomCellsExample.tsx',
-    instructions: ['Sort Quarterly target to compare numeric progress while keeping the custom renderer.', 'Each activity sparkline uses the optional react-tablio/charts entry point and has an accessible label.', 'Open the columns.tsx source tab for the shared employee and status renderers. Their visual styling lives in src/styles.css.'],
+    instructions: ['Sort Quarterly target to compare numeric progress while keeping the custom renderer.', 'Each activity sparkline uses the optional @tablio/react/charts entry point and has an accessible label.', 'Open the columns.tsx source tab for the shared employee and status renderers. Their visual styling lives in src/styles.css.'],
     props: [
       { name: 'column.render', type: '({ row, value, rowId }) => ReactNode', description: 'Render custom React content for a data cell.' },
       { name: 'column.format', type: '(value, row?) => ReactNode', description: 'Format a value, for example as a currency.' },
-      { name: 'Sparkline', type: 'react-tablio/charts', description: 'Optional bounded SVG sparkline with values, color, dimensions, and label.' },
+      { name: 'Sparkline', type: '@tablio/react/charts', description: 'Optional bounded SVG sparkline with values, color, dimensions, and label.' },
     ],
   },
   {

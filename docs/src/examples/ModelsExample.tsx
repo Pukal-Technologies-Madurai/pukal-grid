@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
-import { DataGrid, PivotGrid, type GridColumn } from 'react-tablio';
-import { createFormulaEvaluator } from 'react-tablio/formulas';
-import 'react-tablio/style.css';
+import { DataGrid, PivotGrid, type GridColumn } from '@tablio/react';
+import { createFormulaEvaluator } from '@tablio/react/formulas';
+import '@tablio/react/style.css';
 
 type Person = {id: number; name: string; parentId: number | null; team: string; hours: number; rate: number};
 const people: Person[] = [

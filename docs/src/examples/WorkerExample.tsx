@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import { DataGrid, type GridColumn } from 'react-tablio';
-import { createGridWorker } from 'react-tablio/worker';
-import 'react-tablio/style.css';
+import { DataGrid, type GridColumn } from '@tablio/react';
+import { createGridWorker } from '@tablio/react/worker';
+import '@tablio/react/style.css';
 
 type Row = { id: number; name: string; score: number };
 const allRows: Row[] = Array.from({length: 20_000}, (_, id) => ({

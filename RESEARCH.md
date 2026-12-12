@@ -1,6 +1,6 @@
 # Validation and release scope
 
-This is the 0.2.0-beta.1 release of `react-tablio`, called `pukal-grid` during development. The provisional [feature inventory](feature-coverage.json) records 47 of 64 contracts implemented (73.4%), four partial and 13 missing. Partial contracts receive zero credit. This is a product checklist, not exhaustive AG Grid parity, an API compatibility score or a performance comparison. See [FEATURES.md](FEATURES.md) for exact API boundaries.
+This is the 0.2.0-beta.1 release of `@tablio/react`, called `pukal-grid` during development. The provisional [feature inventory](feature-coverage.json) records 47 of 64 contracts implemented (73.4%), four partial and 13 missing. Partial contracts receive zero credit. This is a product checklist, not exhaustive AG Grid parity, an API compatibility score or a performance comparison. See [FEATURES.md](FEATURES.md) for exact API boundaries.
 
 ## References
 
@@ -31,7 +31,7 @@ The full package browser matrix subsequently passed all 21 Chromium, Firefox, an
 
 After adding column groups, pinned rows and asynchronous validation on 2026-12-12, 93 library tests, strict typechecking, 27 Chromium/Firefox/WebKit scenarios, 22 docs integration tests, 28 docs browser scenarios and the docs production build passed. Fresh React 18.3.1 and 19.3.1 consumers each passed all 93 tests. The release check still exits nonzero for the recorded blockers.
 
-The docs lockfile was also checked with a fresh `npm ci`, followed by a passing strict typecheck. The first hosted run, for commit `d9d0ec1`, failed: Node 20 has no global `navigator`, which the tests relied on, and the Playwright browser install failed on the current Ubuntu image. The tests now supply `navigator` and Playwright was upgraded to 1.66.0. The [hosted run for commit `5dbed65`](https://github.com/Pukal-Technologies-Madurai/pukal-grid/actions/runs/48980580458) passed every job: Node 20, 22 and 24 with React 18.3.1 and 19.3.1, the three-browser suite, and the docs.
+The docs lockfile was also checked with a fresh `npm ci`, followed by a passing strict typecheck. The first hosted run, for commit `d9d0ec1`, failed: Node 20 has no global `navigator`, which the tests relied on, and the Playwright browser install failed on the current Ubuntu image. The tests now supply `navigator` and Playwright was upgraded to 1.66.0. The [hosted run for commit `5dbed65`](https://github.com/Pukal-Technologies-Madurai/react-tablio/actions/runs/48980580458) passed every job: Node 20, 22 and 24 with React 18.3.1 and 19.3.1, the three-browser suite, and the docs.
 
 A local million-row engine observation measured approximately 3,933 ms to sort and 110 ms to filter while other validation was running. These single-run timings are environment-dependent, not release budgets or competitor comparisons; large synchronous client operations can still block the UI. Use remote data or appropriate worker processing for workloads that exceed the application's latency budget.
 

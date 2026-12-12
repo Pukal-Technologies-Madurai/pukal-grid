@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
-import { DataGrid, type GridColumn, type GridColumnGroup } from 'react-tablio';
-import 'react-tablio/style.css';
+import { DataGrid, type GridColumn, type GridColumnGroup } from '@tablio/react';
+import '@tablio/react/style.css';
 
 type Sales = { id: string; region: string; manager: string; q1: number; q2: number; q3: number; q4: number };
 const currency = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });

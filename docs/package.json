@@ -15,7 +15,7 @@
   "dependencies": {
     "lucide-react": "^0.468.0",
     "prism-react-renderer": "^2.4.1",
-    "react-tablio": "file:..",
+    "@tablio/react": "file:..",
     "react": "^19.2.0",
     "react-datepicker": "^8.10.0",
     "react-dom": "^19.2.0",
