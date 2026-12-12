@@ -1,4 +1,4 @@
-# Pukal Grid
+# React Tablio
 
 An independent React data grid package with virtualized rendering, client data engines, remote block loading, worker processing and opt-in SVG charts. Current version: **0.2.0-beta.1**.
 
@@ -31,13 +31,17 @@ The packed artifact is tested with React 18.3.1 and 19.3.1, including server ren
 
 ## Use in React
 
-Install the generated `.tgz` into your application with `npm install /absolute/path/to/pukal-grid-0.2.0-beta.1.tgz`. Registry installation becomes available after publication.
+```sh
+npm install react-tablio@beta
+```
+
+You need React 18 or 19. TypeScript types are included.
 
 ```tsx
 import {useState} from 'react';
-import {DataGrid, type GridColumn} from 'pukal-grid';
-import {Sparkline} from 'pukal-grid/charts';
-import 'pukal-grid/style.css';
+import {DataGrid, type GridColumn} from 'react-tablio';
+import {Sparkline} from 'react-tablio/charts';
+import 'react-tablio/style.css';
 
 type Trade = {id: number; symbol: string; price: number; history: number[]};
 const columns: GridColumn<Trade>[] = [
@@ -121,8 +125,8 @@ The `/models` entry also exports `groupRows`, `flattenGroups`, `pivotRows`, `bui
 
 ```tsx
 import {useMemo} from 'react';
-import {RemoteDataGrid} from 'pukal-grid';
-import {createBlockDatasource} from 'pukal-grid/datasource';
+import {RemoteDataGrid} from 'react-tablio';
+import {createBlockDatasource} from 'react-tablio/datasource';
 
 const datasource = createBlockDatasource({
   blockSize: 200, maxBlocks: 30, maxConcurrent: 4, maxPending: 64,
@@ -151,7 +155,7 @@ Remote sorting/filtering must be implemented by your server. Use controlled sort
 ## Workers
 
 ```js
-import {createGridWorker} from 'pukal-grid/worker';
+import {createGridWorker} from 'react-tablio/worker';
 const processor = createGridWorker({maxPending: 8});
 const controller = new AbortController();
 const result = await processor.run({
@@ -168,7 +172,7 @@ Workers currently copy full inputs/results and may take longer overall than dire
 ## Calculated columns
 
 ```js
-import {createFormulaEvaluator} from 'pukal-grid/formulas';
+import {createFormulaEvaluator} from 'react-tablio/formulas';
 const evaluator = createFormulaEvaluator(columns, {formulas: {
   subtotal: '[price] * [quantity]',
   total: 'ROUND([subtotal] * 1.18, 2)',
@@ -181,7 +185,7 @@ The numeric language supports literals/scientific notation, references, arithmet
 
 ## Visualization and export
 
-`pukal-grid/charts` exports bounded sparklines, single-series line/bar/scatter/pie `Chart` primitives and `aggregateChartData`. Charts support native SVG titles, labels and optional keyboard-accessible datum callbacks. Sampling preserves gaps/extrema, but it still scans and allocates from its input. Pie charts reject negative values and category counts above their bound rather than silently altering proportions.
+`react-tablio/charts` exports bounded sparklines, single-series line/bar/scatter/pie `Chart` primitives and `aggregateChartData`. Charts support native SVG titles, labels and optional keyboard-accessible datum callbacks. Sampling preserves gaps/extrema, but it still scans and allocates from its input. Pie charts reject negative values and category counts above their bound rather than silently altering proportions.
 
 The `/core` module includes CSV export with formula protection on by default. Integrated chart authoring, zoom, legends, multiple series, Excel/PDF export and rich clipboard formats are not included.
 
@@ -193,7 +197,7 @@ The test suite covers model correctness, remote request lifecycle, actual worker
 
 ## Publication
 
-This checkout is a beta candidate and has not been published. `prepublishOnly` runs the deliberately blocked release gate: a percentage alone does not establish stability. [feature-coverage.json](feature-coverage.json) records 47 of 64 provisional contracts implemented (73.4%); partial contracts receive zero credit. This is not a measured percentage of the entire AG Grid catalog. [release-readiness.json](release-readiness.json) records outstanding acceptance work.
+`prepublishOnly` runs the release gate, which blocks publishing while release blockers are recorded or maintainer approval is missing: a percentage alone does not establish stability. [feature-coverage.json](feature-coverage.json) records 47 of 64 provisional contracts implemented (73.4%); partial contracts receive zero credit. This is not a measured percentage of the entire AG Grid catalog. [release-readiness.json](release-readiness.json) records the approval and the known limitations.
 
 ```sh
 npm test

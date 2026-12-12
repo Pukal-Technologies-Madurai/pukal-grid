@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
-import { DataGrid, type GridApi, type GridColumn } from 'pukal-grid';
-import 'pukal-grid/style.css';
+import { DataGrid, type GridApi, type GridColumn } from 'react-tablio';
+import 'react-tablio/style.css';
 import { makeEmployees, getRowId, type Employee } from './data';
 import { columns } from './columns';
 

@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
-import { DataGrid, useGridHistory, type GridColumn } from 'pukal-grid';
-import 'pukal-grid/style.css';
+import { DataGrid, useGridHistory, type GridColumn } from 'react-tablio';
+import 'react-tablio/style.css';
 
 type Task = { id: number; task: string; due: string; status: number };
 const initialTasks: Task[] = [

@@ -1,7 +1,7 @@
 import {useEffect, useState} from 'react';
-import {RemoteDataGrid, type Sort} from 'pukal-grid';
-import {createBlockDatasource, type BlockDatasource} from 'pukal-grid/datasource';
-import 'pukal-grid/style.css';
+import {RemoteDataGrid, type Sort} from 'react-tablio';
+import {createBlockDatasource, type BlockDatasource} from 'react-tablio/datasource';
+import 'react-tablio/style.css';
 
 type RecordRow = {id: number; name: string; amount: number};
 type Query = {sort: Sort[]};

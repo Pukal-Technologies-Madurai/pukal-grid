@@ -1,5 +1,5 @@
-import { DataGrid } from 'pukal-grid';
-import 'pukal-grid/style.css';
+import { DataGrid } from 'react-tablio';
+import 'react-tablio/style.css';
 import { employees, getRowId } from './data';
 import { columns } from './columns';
 

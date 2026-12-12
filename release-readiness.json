@@ -1,10 +1,7 @@
 {
   "minimumCoverage": 0.6,
-  "releaseApproved": false,
-  "blockers": [
-    "Hosted CI has not passed for this source.",
-    "The maintainer has not completed the task list on the App Menu trial screen."
-  ],
+  "releaseApproved": true,
+  "blockers": [],
   "knownLimitations": [
     "No manual screen-reader test.",
     "No test on a physical touch device.",

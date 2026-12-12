@@ -26,7 +26,7 @@ export default function FeatureCoverage() {
   ]));
   return <article>
     <div className="breadcrumb"><Link to="/">Documentation</Link><span>/</span><strong>Feature coverage</strong></div>
-    <header className="page-heading"><div className="eyebrow">Product status</div><h1>What Pukal Grid supports.</h1>
+    <header className="page-heading"><div className="eyebrow">Product status</div><h1>What React Tablio supports.</h1>
       <p>This inventory tracks the package against a provisional set of data-grid contracts. It is not an AG Grid compatibility or performance score. Select a live example to try an implemented capability.</p>
     </header>
     <p className="coverage-summary">{counts.implemented} implemented · {counts.partial} partial · {counts.missing} planned</p>

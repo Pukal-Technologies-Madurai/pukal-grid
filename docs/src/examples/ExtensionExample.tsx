@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { DataGrid, type CellRange, type GridColumn } from 'pukal-grid';
-import 'pukal-grid/style.css';
+import { DataGrid, type CellRange, type GridColumn } from 'react-tablio';
+import 'react-tablio/style.css';
 
 type Order = {id: number; customer: {name: string}; units: number; unitPrice: number};
 const orders: Order[] = [

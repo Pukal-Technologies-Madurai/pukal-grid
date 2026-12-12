@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import { RemoteDataGrid, buildRowModel, type Sort } from 'pukal-grid';
-import { createBlockDatasource, type BlockDatasource } from 'pukal-grid/datasource';
-import 'pukal-grid/style.css';
+import { RemoteDataGrid, buildRowModel, type Sort } from 'react-tablio';
+import { createBlockDatasource, type BlockDatasource } from 'react-tablio/datasource';
+import 'react-tablio/style.css';
 import { makeEmployees, getRowId, type Employee } from './data';
 import { columns } from './columns';
 

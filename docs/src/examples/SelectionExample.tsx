@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
-import { DataGrid, toCsv, type GridApi } from 'pukal-grid';
-import 'pukal-grid/style.css';
+import { DataGrid, toCsv, type GridApi } from 'react-tablio';
+import 'react-tablio/style.css';
 import { employees, getRowId } from './data';
 import { columns } from './columns';
 
@@ -17,7 +17,7 @@ export default function SelectionExample() {
     const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
     const link = document.createElement('a');
     link.href = url;
-    link.download = 'pukal-grid-employees.csv';
+    link.download = 'react-tablio-employees.csv';
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     setMessage(`Exported ${selectedIds.size || employees.length} employees.`);

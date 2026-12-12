@@ -1,7 +1,7 @@
 import {useMemo, useState} from 'react';
-import {DataGrid, type GridColumn, type CellEdit} from 'pukal-grid';
-import {Chart, aggregateChartData} from 'pukal-grid/charts';
-import 'pukal-grid/style.css';
+import {DataGrid, type GridColumn, type CellEdit} from 'react-tablio';
+import {Chart, aggregateChartData} from 'react-tablio/charts';
+import 'react-tablio/style.css';
 
 type Sale = {id: number; region: string; year: number; sales: number};
 const getRowId = (row: Sale) => row.id;

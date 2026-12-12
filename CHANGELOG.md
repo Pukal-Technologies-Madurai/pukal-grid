@@ -2,6 +2,8 @@
 
 ## 0.2.0-beta.1
 
+First public release. The package was called `pukal-grid` during development and is now `react-tablio`.
+
 Found by rebuilding a real menu-management screen with the grid:
 
 - Trees now indent every level, keep the open/close button beside editors and custom content, and open and close with the Left and Right keys.

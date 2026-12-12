@@ -64,7 +64,7 @@ function App() {
   const [message, setMessage] = useState('');
   const [query, setQuery] = useState('');
   const largeRows = useMemo(() => mode === 'scale' ? Array.from({length: 100000}, (_, id) => ({id: id + 1, name: `Record ${id + 1}`, team: 'Engineering', amount: 100000 - id})) : [], [mode]);
-  return <main><h1>Pukal Grid release validation</h1>
+  return <main><h1>React Tablio release validation</h1>
     <nav aria-label="Fixture controls">
       <label>Example <select value={mode} onChange={event => {setMode(event.target.value); setQuery('');}}><option value="controls">Controls</option><option value="details">Details</option><option value="scale">100k rows</option><option value="layout">Layout</option><option value="menu">Menu</option></select></label>
       <button onClick={history.undo} disabled={!history.canUndo}>Undo</button><button onClick={history.redo} disabled={!history.canRedo}>Redo</button>

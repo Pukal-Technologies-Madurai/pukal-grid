@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import { DataGrid, type GridColumn } from 'pukal-grid';
-import { createGridWorker } from 'pukal-grid/worker';
-import 'pukal-grid/style.css';
+import { DataGrid, type GridColumn } from 'react-tablio';
+import { createGridWorker } from 'react-tablio/worker';
+import 'react-tablio/style.css';
 
 type Row = { id: number; name: string; score: number };
 const allRows: Row[] = Array.from({length: 20_000}, (_, id) => ({

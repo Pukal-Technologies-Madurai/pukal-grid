@@ -19,13 +19,13 @@ export default function ApiReference() {
     <div className="breadcrumb"><Link to="/">Documentation</Link><span>/</span><strong>API reference</strong></div>
     <header className="page-heading"><div className="eyebrow">v{packageVersion}</div><h1>The building blocks.</h1><p>A practical reference for the props and exports used in these demos. The package’s TypeScript declarations are the complete source of truth.</p></header>
     <section className="doc-section" id="components"><h2>Components & entry points</h2><PropsTable rows={[
-      { name: 'DataGrid', type: 'pukal-grid', description: 'Client-side virtualized grid with sorting, filtering, selection, editing, and grouping.' },
-      { name: 'RemoteDataGrid', type: 'pukal-grid', description: 'Virtualized grid connected to a block datasource.' },
-      { name: 'PivotGrid', type: 'pukal-grid', description: 'Pivot with rowGroupBy, pivotBy, and aggregated values.' },
-      { name: 'Sparkline / Chart', type: 'pukal-grid/charts', description: 'Opt-in SVG sparklines and single-series chart primitives.' },
-      { name: 'createBlockDatasource', type: 'pukal-grid/datasource', description: 'Bounded block cache with cancellation, concurrency limits, and retry support.' },
-      { name: 'createGridWorker', type: 'pukal-grid/worker', description: 'Optional worker processing for structured-cloneable data.' },
-      { name: 'createFormulaEvaluator', type: 'pukal-grid/formulas', description: 'Validated numeric formulas with references and arithmetic.' },
+      { name: 'DataGrid', type: 'react-tablio', description: 'Client-side virtualized grid with sorting, filtering, selection, editing, and grouping.' },
+      { name: 'RemoteDataGrid', type: 'react-tablio', description: 'Virtualized grid connected to a block datasource.' },
+      { name: 'PivotGrid', type: 'react-tablio', description: 'Pivot with rowGroupBy, pivotBy, and aggregated values.' },
+      { name: 'Sparkline / Chart', type: 'react-tablio/charts', description: 'Opt-in SVG sparklines and single-series chart primitives.' },
+      { name: 'createBlockDatasource', type: 'react-tablio/datasource', description: 'Bounded block cache with cancellation, concurrency limits, and retry support.' },
+      { name: 'createGridWorker', type: 'react-tablio/worker', description: 'Optional worker processing for structured-cloneable data.' },
+      { name: 'createFormulaEvaluator', type: 'react-tablio/formulas', description: 'Validated numeric formulas with references and arithmetic.' },
     ]} /></section>
     <section className="doc-section" id="props"><h2>Props & options used in the examples</h2><PropsTable rows={rows} /></section>
     <section className="doc-section"><h2>Additional grid props</h2><PropsTable rows={coreProps} /></section>

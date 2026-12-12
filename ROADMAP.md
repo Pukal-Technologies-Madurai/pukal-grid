@@ -1,6 +1,6 @@
 # Product and release roadmap
 
-Pukal Grid is an independent React data grid. Its strongest current position is a composable, typed React API with virtual rows and columns, a separate headless data engine, bounded remote loading, optional worker processing, and opt-in charts. It is not an AG Grid API replacement. AG Grid's public site describes a wider feature set, multiple framework integrations, theme tooling, and integrated charts; this repository should make narrower claims that can be demonstrated and measured.
+React Tablio is an independent React data grid. Its strongest current position is a composable, typed React API with virtual rows and columns, a separate headless data engine, bounded remote loading, optional worker processing, and opt-in charts. It is not an AG Grid API replacement. AG Grid's public site describes a wider feature set, multiple framework integrations, theme tooling, and integrated charts; this repository should make narrower claims that can be demonstrated and measured.
 
 The tracked [feature inventory](feature-coverage.json) currently records 47 implemented, four partial, and 13 missing contracts. The [documentation site](docs/) now publishes that status and links implemented features to live examples or the API reference. That inventory is a planning tool, not a market parity score.
 
@@ -15,4 +15,4 @@ The tracked [feature inventory](feature-coverage.json) currently records 47 impl
 
 Publish a prerelease only after the code, docs site, packed consumer, and hosted CI checks pass for the exact version being shipped. Keep unsupported features explicit in the docs and release notes. A stable release additionally requires completed manual accessibility acceptance, measured performance budgets, migration guidance, maintainer acceptance of the supported scope, and an npm account with publishing rights. Keep `release-readiness.json` and `prepublishOnly` blocking publication until those conditions are evidenced.
 
-Documentation and comparisons: [AG Grid product overview](https://www.ag-grid.com/), [AG Grid React docs](https://www.ag-grid.com/react-data-grid/), [Pukal Grid research log](RESEARCH.md).
+Documentation and comparisons: [AG Grid product overview](https://www.ag-grid.com/), [AG Grid React docs](https://www.ag-grid.com/react-data-grid/), [React Tablio research log](RESEARCH.md).

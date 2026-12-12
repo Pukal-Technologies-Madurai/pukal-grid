@@ -1,12 +1,12 @@
-# Publishing Pukal Grid
+# Publishing React Tablio
 
-The package is currently an unpublished beta candidate. `prepublishOnly` runs `npm run release:check`, which intentionally fails while `release-readiness.json` records unresolved gates. Keep this guard in place until the exact release candidate has passed acceptance.
+`prepublishOnly` runs `npm run release:check`, which intentionally fails while `release-readiness.json` records blockers or lacks maintainer approval. Keep this guard in place until the exact release candidate has passed acceptance.
 
 ## Prepare a release candidate
 
 1. Complete the acceptance work in [ROADMAP.md](ROADMAP.md) and update the feature inventory, docs examples, and changelog to match the shipped code. Record evidence in [RESEARCH.md](RESEARCH.md).
 2. Run `npm ci` in the package and `npm ci` in `docs/` from a clean checkout. Run `npm run release:check`, `GRID_BROWSER_MATRIX=1 npm run test:browser`, `npm run test:compatibility`, and `npm run test:e2e` from `docs/`. On PowerShell set `$env:GRID_BROWSER_MATRIX = '1'` before the browser command.
-3. Inspect `npm pack --dry-run --json` and install the tarball in a fresh React consumer. Confirm imports from `pukal-grid`, its subpaths, and `pukal-grid/style.css`.
+3. Inspect `npm pack --dry-run --json` and install the tarball in a fresh React consumer. Confirm imports from `react-tablio`, its subpaths, and `react-tablio/style.css`.
 4. After maintainer acceptance, update `release-readiness.json`, choose the intended semver version with `npm version`, and rerun all checks against that exact version. Tag and push only after review.
 
 ## Publish

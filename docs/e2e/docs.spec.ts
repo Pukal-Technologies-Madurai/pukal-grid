@@ -98,7 +98,7 @@ test('real browser filtering, editing, CSV export, and deep scrolling', async ({
   await page.getByLabel('Select row 1', { exact: true }).check();
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Export selected to CSV' }).click();
-  expect((await download).suggestedFilename()).toBe('pukal-grid-employees.csv');
+  expect((await download).suggestedFilename()).toBe('react-tablio-employees.csv');
   await page.goto('/#/examples/virtualization');
   await page.getByRole('combobox', { name: 'Dataset size' }).selectOption('100000');
   await page.getByRole('button', { name: 'Last row' }).click();
@@ -149,7 +149,7 @@ test('guide, API, and unknown URLs resolve correctly', async ({ page }) => {
   await page.goto('/#/api');
   await expect(page.getByRole('heading', { name: 'The building blocks.' })).toBeVisible();
   await page.goto('/#/features');
-  await expect(page.getByRole('heading', { name: 'What Pukal Grid supports.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'What React Tablio supports.' })).toBeVisible();
   await expect(page.locator('.coverage-table tbody tr')).toHaveCount(64);
   await page.goto('/#/does-not-exist');
   await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible();

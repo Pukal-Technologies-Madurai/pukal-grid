@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
-import { DataGrid, type GridColumn } from 'pukal-grid';
-import { Chart, aggregateChartData, type ChartDatum } from 'pukal-grid/charts';
-import 'pukal-grid/style.css';
+import { DataGrid, type GridColumn } from 'react-tablio';
+import { Chart, aggregateChartData, type ChartDatum } from 'react-tablio/charts';
+import 'react-tablio/style.css';
 import { employees, type Employee } from './data';
 
 const columns: GridColumn<Employee>[] = [

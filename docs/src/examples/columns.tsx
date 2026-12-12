@@ -1,4 +1,4 @@
-import type { GridColumn } from 'pukal-grid';
+import type { GridColumn } from 'react-tablio';
 import { money, type Employee } from './data';
 
 export const columns: GridColumn<Employee>[] = [

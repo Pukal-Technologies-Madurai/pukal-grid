@@ -34,7 +34,7 @@ export default function App() {
   useEffect(() => {
     setMenuOpen(false);
     setSearchOpen(false);
-    document.title = `${currentPage?.title ?? 'Page not found'} · Pukal Grid`;
+    document.title = `${currentPage?.title ?? 'Page not found'} · React Tablio`;
     window.scrollTo({ top: 0 });
     if (!initialRoute.current) main.current?.focus({ preventScroll: true });
     initialRoute.current = false;
@@ -59,7 +59,7 @@ export default function App() {
     <a className="skip-link" href="#main" onClick={event => { event.preventDefault(); main.current?.focus(); }}>Skip to content</a>
     <header className="topbar">
       <button className="icon-button mobile-menu" aria-label={menuOpen ? 'Close navigation' : 'Open navigation'} aria-expanded={menuOpen} aria-controls="sidebar" onClick={() => setMenuOpen(open => !open)}>{menuOpen ? <X /> : <Menu />}</button>
-      <Link to="/" className="brand" aria-label="Pukal Grid home"><span className="brand-icon"><Grid2X2 size={23} strokeWidth={2.5} /></span><span>pukal<span className="brand-light">grid</span></span><span className="version-pill">{releaseLabel}</span></Link>
+      <Link to="/" className="brand" aria-label="React Tablio home"><span className="brand-icon"><Grid2X2 size={23} strokeWidth={2.5} /></span><span>react<span className="brand-light">tablio</span></span><span className="version-pill">{releaseLabel}</span></Link>
       <div className="topbar-divider" /><span className="topbar-title">Documentation</span>
       <div className="topbar-actions"><button ref={searchTrigger} className="search-trigger" onClick={() => { setQuery(''); setSearchOpen(true); }}><Search size={17} /><span>Search documentation…</span><kbd>Ctrl K</kbd></button>
         <a href={repo} className="github-link" target="_blank" rel="noreferrer"><Github size={19} /><span>GitHub</span><ExternalLink size={13} /></a>
@@ -72,7 +72,7 @@ export default function App() {
       <a className="sidebar-bottom" href={repo} target="_blank" rel="noreferrer"><Github size={18} /><span>Built in the open<small>Explore the source on GitHub</small></span><ExternalLink size={14} /></a>
     </aside>
     <div className="workspace"><main ref={main} id="main" tabIndex={-1}><Routes><Route path="/" element={<Overview />} /><Route path="/getting-started" element={<GettingStarted />} /><Route path="/api" element={<ApiReference />} /><Route path="/features" element={<FeatureCoverage />} /><Route path="/examples/:id" element={<ExamplePage />} /><Route path="*" element={<NotFound />} /></Routes>
-      <footer className="footer"><span><Grid2X2 size={15} />Pukal Grid<span className="footer-separator">/</span>Built for the details.</span><span>React + Vite playground · MIT</span></footer>
+      <footer className="footer"><span><Grid2X2 size={15} />React Tablio<span className="footer-separator">/</span>Built for the details.</span><span>React data grid · MIT</span></footer>
     </main></div>
     <dialog className="search-dialog" ref={searchDialog} onCancel={() => setSearchOpen(false)} onClose={() => { setSearchOpen(false); searchTrigger.current?.focus(); }} onClick={event => { if (event.target === event.currentTarget) setSearchOpen(false); }} aria-label="Search documentation">
       <div className="search-dialog-input"><Search size={22} /><input ref={searchInput} aria-label="Search pages" placeholder="Find an example or guide…" value={query} onChange={event => setQuery(event.target.value)} /><button className="icon-button" aria-label="Close search" onClick={() => setSearchOpen(false)}><X size={20} /></button></div>

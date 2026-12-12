@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
-import { DataGrid, PivotGrid, type GridColumn } from 'pukal-grid';
-import { createFormulaEvaluator } from 'pukal-grid/formulas';
-import 'pukal-grid/style.css';
+import { DataGrid, PivotGrid, type GridColumn } from 'react-tablio';
+import { createFormulaEvaluator } from 'react-tablio/formulas';
+import 'react-tablio/style.css';
 
 type Person = {id: number; name: string; parentId: number | null; team: string; hours: number; rate: number};
 const people: Person[] = [
